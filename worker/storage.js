@@ -149,7 +149,9 @@ export async function handle(request,db,env){
  return reply({id:uid,name:who.name,admin,owner,profile})
  }
  if(op==='save'){
- const allowed=['sq-starter','sq-theme','sq-language','sq-motion','sq-focus-xp','sq-focus-sessions'];
+ const allowed=['sq-starter','sq-theme','sq-language','sq-motion','sq-focus-xp','sq-focus-sessions','sq-focus-duration','sq-focus-minutes'];
+ if(field==='sq-focus-duration'&&!(/^[1-9]\d{0,3}$/.test(value)&&Number(value)<=1440))return fail('invalid');
+ if(field==='sq-focus-minutes'&&!/^\d{1,10}$/.test(value))return fail('invalid');
  if(owner)allowed.push('studyquest-v1');
  if(admin)allowed.push('sq-last-arrival');
  if(account!==uid||!allowed.includes(field)||typeof value!=='string'||value.length>(field==='studyquest-v1'?190000:80))return fail('invalid');
