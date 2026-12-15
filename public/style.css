@@ -207,3 +207,32 @@ nav,.actions{flex-wrap:wrap}#settings label{margin-top:20px}html[lang=es] .actio
 .hpGauge>span{flex:1;min-width:0;background:#354057;border-radius:2px}
 .hpGauge>span.filled{background:var(--health);box-shadow:inset 0 3px #ffffff54,inset 0 -3px #0002}
 @media(max-width:440px){.bossHealth{padding:9px 10px}.hpGauge{height:17px;gap:2px}}
+
+/* Let the picker fit its dialog, including narrow phones and split windows. */
+#party{grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr))}
+#party button{grid-template-columns:minmax(0,1fr)}
+#party .sprite{width:min(96px,100%)}
+#party strong,#party small,.classStrip strong,.sessionLine,.sharedTask,.passiveCard div{overflow-wrap:anywhere}
+.classStrip{flex-wrap:wrap;row-gap:8px}
+.classStrip strong{flex:1 1 160px}
+#say{max-width:55%}
+@media(max-width:600px){
+ #starter{padding:16px 12px}
+ #party{gap:8px;grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+ #party strong{font-size:14px}
+ #guide,#choices{gap:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #guide button,#choices button{min-width:0;overflow-wrap:anywhere}
+ .hud{width:59%;padding:9px;top:7%}
+ .passiveCard{padding:12px;gap:8px}
+ input:not([type=checkbox]),textarea,select,.gateTop select,#gate #setupCode{font-size:16px}
+ .desktop{grid-template-columns:minmax(0,1fr)}
+ .quest .checkTask,.raid .checkTask{min-height:44px;display:flex;align-items:center;gap:6px}
+}
+#boardScore,#who{overflow-wrap:anywhere;min-width:0}
+@media(max-width:440px){
+ #classRoom{padding:12px}
+ #classRoom .sharedTask{padding:10px}
+ .raidHead{flex-wrap:wrap}
+ .bossHealth{padding-inline:8px}
+ .hpTitle{font-size:15px}
+}

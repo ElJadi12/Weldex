@@ -160,7 +160,8 @@ function render() {
   $('xp').textContent = `${xp % 200} / 200 ${tr('XP to next level')}`;
   $('total').textContent = xp; $('count').textContent = completed.length;
   syncFighters();
-  $('left').textContent=(quests.length-completed.length)+' '+tr('open')+''; $('quests').replaceChildren();
+  const openCount=quests.length-completed.length;
+  $('left').textContent=openCount+' '+(language==='es'&&openCount===1?'pendiente':tr('open')); $('quests').replaceChildren();
   if (!quests.length) $('quests').textContent = account.owner?tr('Your party is ready. Add your first task above.'):tr('No class tasks yet.');
   quests.forEach((q,i) => {
     if(q.classId&&q.steps){
@@ -197,7 +198,7 @@ $('form').addEventListener('submit', e => { e.preventDefault(); const name = $('
 // Timer uses a timestamp so switching tabs does not slow the countdown.
 let remaining = 1500, interval = null, end = 0;
 function showTimer() { $('timer').textContent = `${String(Math.floor(remaining / 60)).padStart(2,'0')}:${String(remaining % 60).padStart(2,'0')}`; }
-let focusXP=0;
+let focusXP=0, sessions=0;
 try{focusXP=Number(profileStore.getItem('sq-focus-xp'))||0}catch{}
 try{sessions=Math.max(Math.floor(focusXP/10),Number(profileStore.getItem('sq-focus-sessions'))||0)}catch{}
 function tick(){
@@ -223,10 +224,16 @@ $('start').onclick=()=>{
  if(interval!==null||!remaining)return;
  end=Date.now()+remaining*1000;interval=setInterval(tick,250);setFocusMotion(true);
 };
-$('pause').onclick=()=>{if(interval!==null){tick();clearInterval(interval);interval=null}};
+$('pause').onclick=()=>{
+ if(interval===null)return;
+ tick();
+ clearInterval(interval);
+ interval=null;
+ setFocusMotion(false);
+};
 $('reset').onclick=()=>{tick();clearInterval(interval);interval=null;setFocusMotion(false);remaining=1500;showTimer();skillPanel()};
 document.addEventListener('visibilitychange',tick);
-let previousBadges=null,newBadges=[],badgeMode='all',sessions=0;
+let previousBadges=null,newBadges=[],badgeMode='all';
 function badgeData(items,xp,focus){
  const grouped=new Map(),dates=new Map(),weeks=new Map();
  for(const q of items){
@@ -718,7 +725,9 @@ function displayBoard(keep=false){
  const tasks=state?.tasks||[],me=state?.me;
  const points=m=>m.points;
  const count=tasks.filter(q=>!me?.marks[q.id]).length;
- const summary=me&&!state.owner?me.nick+' · '+points(me)+' XP · '+count+t(' pending',' pendientes'):tasks.length+t(' class tasks',' tareas del curso');
+ const pendingLabel=language==='es'&&count===1?' pendiente':t(' pending',' pendientes');
+ const taskLabel=tasks.length===1?t(' class task',' tarea del curso'):t(' class tasks',' tareas del curso');
+ const summary=me&&!state.owner?me.nick+' · '+points(me)+' XP · '+count+pendingLabel:tasks.length+taskLabel;
  $('boardSummary').textContent=summary;
  $('boardScore').textContent=summary;
  if(state?.owner)node('small',state.members.map(m=>m.nick+' · '+points(m)+' XP').join('  |  '),list);
