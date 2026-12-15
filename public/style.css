@@ -237,3 +237,48 @@ nav,.actions{flex-wrap:wrap}#settings label{margin-top:20px}html[lang=es] .actio
  .hpTitle{font-size:15px}
 }
 #scene .hud,#scene #say{z-index:1;pointer-events:none}
+
+/* Keep the platform still. Individual translate and rotate compose with attacks. */
+#scene #pet .livingDragon{padding:0}
+#scene:not(.meditating,.cheer,.victory) #pet .livingDragon{animation:none}
+#scene:not(.meditating,.cheer,.victory) #pet:not([data-type=Dragon]) .sprite{
+ animation:idlePet 2.6s steps(10) infinite,partnerSway 3.1s steps(14) infinite
+}
+#pet:is([data-type=Flying],[data-type=Ghost],[data-type=Psychic],[data-type=Steel]){--hover-height:-9%}
+@keyframes partnerSway{
+ 0%,100%{translate:0 0;rotate:0deg}
+ 25%{translate:-1.5% var(--hover-height,-2%);rotate:-2deg}
+ 50%{translate:0 -1%;rotate:0deg}
+ 75%{translate:1.5% var(--hover-height,-2%);rotate:2deg}
+}
+
+#openGallery{display:block;width:100%;margin:12px 0;background:#92dcc2;color:#17323e}
+#gallery{width:min(96vw,590px);max-height:94dvh;padding:clamp(12px,3vw,22px)}
+#galleryTitle{padding-right:32px}
+.familyNav,#galleryForms,.galleryActions{display:grid;gap:8px;margin:12px 0}
+.familyNav{grid-template-columns:44px minmax(0,1fr) 44px}
+.familyNav button{padding:0;font:700 25px monospace;min-height:44px}
+.familyNav select{margin:0;min-width:0;font-size:16px}
+#galleryArena{position:relative;isolation:isolate;overflow:hidden;border:3px solid #101b2c;border-radius:12px;background:#1b2e45;aspect-ratio:320/146}
+#gallerySky,#galleryFx{position:absolute;inset:0;width:100%;height:100%}
+#gallerySky{object-fit:cover}
+#galleryName{position:absolute;left:3%;top:7%;max-width:53%;padding:6px 9px;border-radius:6px;font:bold clamp(13px,3vw,17px) monospace;background:#122136ed;color:#f9f2da}
+#galleryPet{position:absolute;right:4%;bottom:4%;width:41%;aspect-ratio:1}
+#galleryPet:before{content:'';position:absolute;bottom:4%;width:100%;height:15%;background:#31505c;border-radius:50%;box-shadow:0 -4px #9ad9be}
+#galleryPet .sprite{position:relative;width:100%;height:100%;object-fit:contain;transform-origin:50% 86%}
+#galleryForms{grid-template-columns:repeat(3,minmax(0,1fr))}
+#galleryForms button{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;padding:6px 2px;font:700 clamp(12px,3vw,15px) system-ui;overflow-wrap:anywhere}
+#galleryForms .sprite{width:min(100%,80px);aspect-ratio:1;object-fit:contain}
+#galleryForms button[aria-pressed=true]{color:#153439;background:#a3e1cc!important;border-color:#346b60;box-shadow:0 3px #498774}
+#galleryForms small{color:inherit;font:13px system-ui}
+.galleryActions{grid-template-columns:1fr 1fr}
+.galleryActions button{padding:8px 4px;min-height:44px;font-size:14px}
+#galleryEvolve{grid-column:1/-1}
+
+#galleryPose{position:absolute;inset:0;transform-origin:50% 90%}
+#galleryPose.fitted{inset:7% 8% 11%}
+#galleryPose.fitted .sprite{transform-origin:center bottom;object-position:center bottom;scale:-1 1}
+#galleryPose.fitted:not(:has(.sprite[style])) .sprite{scale:1}
+#galleryPet{pointer-events:none}
+#galleryArena{aspect-ratio:320/160}
+@media(max-width:390px){.familyNav select{padding-inline:4px;font-size:16px}}

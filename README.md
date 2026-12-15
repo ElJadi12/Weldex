@@ -30,4 +30,4 @@ El servidor local usa SQLite y las mismas funciones de cuentas y tareas que la w
 
 ## Alcance de la copia
 
-El código corresponde a la versión 16 del sitio, con un servidor adicional para pruebas locales. La base de datos del curso, las credenciales reales y el identificador del despliegue quedan fuera. El análisis automático de fotos está deshabilitado. Los cambios hechos en esta copia no se publican automáticamente en la web.
+El código corresponde a la versión 18 del sitio, con un servidor adicional para pruebas locales. La base de datos del curso, las credenciales reales y el identificador del despliegue quedan fuera. El análisis automático de fotos está deshabilitado. Los cambios hechos en esta copia no se publican automáticamente en la web.

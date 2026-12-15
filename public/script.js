@@ -1,6 +1,13 @@
 const spanish={"Weldex · Class missions": "Weldex · Tareas y misiones del curso", "◷ Focus": "◷ Concentración", "★ Badges": "★ Insignias", "⚙ Settings": "⚙ Configuración", "Settings": "Configuración", "Language": "Idioma", "Appearance": "Apariencia", "Dark": "Siniestro", "Light": "Claro", "Only your partner’s landscape follows your PC clock. Sunrise at 7 AM · Nightfall at 7 PM.": "Solo el paisaje de tu compañero sigue la hora de tu PC. Amanece a las 7 a. m. y anochece a las 7 p. m.", "Pick a dragon!": "¡Elige tu compañero!", "Pick a difficulty for your next task": "Elige la dificultad de tu próxima tarea", "▣ Photo quest": "▣ Tarea con foto", "＋ Add task": "＋ Añadir tarea", "⚔ Boss Battle": "⚔ Batalla de jefe", "Quest log": "Mis tareas", "Weekly missions": "Misiones semanales", "Mon – Sun · Bonuses stack automatically": "Lunes a domingo · Los bonos se acumulan", "Finish all steps to count a project once.": "Cada proyecto cuenta una vez al terminar todos sus pasos.", "Choose your starter": "Elige tu inicial", "All 18 abilities": "Las 18 habilidades", "Change starter": "Cambiar inicial", "Your partner evolves with your current level. Difficulty only changes task rewards.": "Tu compañero evoluciona según tu nivel. La dificultad solo cambia la recompensa.", "Boss Battle": "Batalla de jefe", "Each step takes 1 HP. Defeat the boss for 100 XP total, split across its steps.": "Cada paso quita 1 punto de vida. Los 100 XP del jefe se reparten entre todos los pasos.", "Project": "Proyecto", "Steps · one per line": "Pasos · uno por línea", "Due date (optional)": "Fecha de entrega (opcional)", "Start battle": "Iniciar batalla", "Photo quest": "Tarea con foto", "Choose a homework photo": "Selecciona una foto de la tarea", "Crop out names and faces. Analyze sends the photo to OpenAI. Only the plan is saved in this browser.": "Recorta los nombres y rostros. Al analizar, la foto se envía a OpenAI. Solo el plan se guarda en este navegador.", "Class access code": "Código de acceso de la clase", "Analyze photo": "Analizar foto", "Try example": "Probar ejemplo", "Mission": "Misión", "Difficulty": "Dificultad", "Play as a Boss Battle": "Convertir en batalla de jefe", "New task": "Nueva tarea", "Quest name": "Nombre de la tarea", "Add quest +": "Añadir tarea +", "Focus timer": "Temporizador de concentración", "Start": "Iniciar", "Pause": "Pausar", "Reset": "Reiniciar", "Trainer card": "Ficha de entrenador", "XP earned ·": "XP ganados ·", "completed": "completadas", "Local time": "Hora local", "Close": "Cerrar", "Open partner Pokédex": "Abrir la Pokédex de tu compañero", "Architecture portfolio": "Portafolio de arquitectura", "Sketch the floor plan": "Dibujar el plano", "Build the model": "Construir la maqueta", "Present the design": "Presentar el diseño", "Selected assignment": "Tarea seleccionada", "Not your API key": "No uses tu clave API", "Finish chemistry worksheet": "Completar la práctica de química", "Easy": "Fácil", "Medium": "Media", "Hard": "Difícil", "Passive ability": "Habilidad pasiva", "Keep your Psychic partner active when the timer finishes.": "Ten activo a tu compañero psíquico cuando termine el tiempo.", "Once per assignment, on the final step.": "Una vez por tarea, al completar el último paso.", "Mind Link · +10 XP per full session": "Enlace mental · +10 XP por sesión completa", "Choose Abra’s line for a +10 XP Focus bonus.": "Elige a Abra o sus evoluciones para ganar 10 XP por sesión.", "Partner": "Compañero", "Registered": "Registrado", "Unlock at Lv.": "Se desbloquea en el nivel", "XP left": "XP restantes", "Final form": "Forma final", "XP to evolve": "XP para evolucionar", "registered": "registrados", "Defeated!": "¡Derrotado!", "Remove boss": "Eliminar jefe", "Remove this project, its steps and earned XP?": "¿Eliminar el proyecto, sus pasos y los XP obtenidos?", "tasks": "tareas", "task": "tarea", "Level": "Nivel", "Rookie Trainer": "Entrenador novato", "Young Trainer": "Entrenador joven", "Elite Trainer": "Entrenador de élite", "Dragon Master": "Maestro dragón", "Champion": "Campeón", "Legendary Trainer": "Entrenador legendario", "XP to next level": "XP para el siguiente nivel", "open": "pendientes", "Your party is ready. Add your first task above.": "Tu equipo está listo. Añade tu primera tarea arriba.", "Due": "Entrega", "Undo": "Deshacer", "Complete": "Completar", "Evolution!": "¡Evolución!", "Boss defeated!": "¡Jefe derrotado!", "Delete": "Eliminar", "Delete this quest? Its XP will also be removed.": "¿Eliminar esta tarea? También perderás sus XP.", "First Quest": "Primera misión", "Quest Master: 5 quests": "Maestro de misiones · 5 tareas", "Level Up: 200 XP": "Subida de nivel · 200 XP", "Done!": "¡Listo!", "Mind Link · +10 XP earned!": "Enlace mental · ¡Ganaste 10 XP!", "Session complete!": "¡Sesión completada!", "Light mode active.": "Modo claro activo.", "Dark mode active.": "Modo oscuro activo.", "Could not save this preference.": "No se pudo guardar esta preferencia.", "Step": "Paso", "Add missions": "Añadir misiones", "XP available": "XP disponibles", "Example only · No photo analyzed": "Ejemplo · No se analizó ninguna foto", "GPT estimate · Review before saving": "Estimación de GPT · Revisa antes de guardar", "About": "Aprox.", "Choose a photo first.": "Primero selecciona una foto.", "Open the server version to analyze photos. Try example works here.": "Para analizar fotos abre la versión con servidor. Aquí puedes probar el ejemplo.", "Reading your assignment…": "Leyendo la tarea…", "Check your photo format and server connection.": "Revisa el formato de la foto y la conexión al servidor.", "Missions added. Complete each one to earn XP.": "Misiones añadidas. Completa cada una para ganar XP.", "Enter a title and 2–12 steps.": "Escribe un título y entre 2 y 12 pasos.", "Literature": "Literatura", "Baroque poetry essay": "Ensayo de poesía barroca", "You need to interpret two poems and support a claim with evidence.": "Debes interpretar dos poemas y defender una tesis con evidencias.", "Choose two poems and mark key lines": "Elige dos poemas y marca los versos clave", "Write a thesis about Baroque imagery": "Redacta una tesis sobre las imágenes barrocas", "Draft the essay using both poems": "Redacta el ensayo usando ambos poemas", "Check citations and proofread": "Revisa las citas y la ortografía", "Photo analysis needs OPENAI_API_KEY and QUEST_CODE on the server. Try the example or add a quest manually.": "Falta configurar OPENAI_API_KEY y QUEST_CODE en el servidor. Prueba el ejemplo o añade una tarea manualmente.", "Check your class access code.": "Comprueba tu código de clase.", "Choose a photo.": "Elige una foto.", "Crop the image.": "Recorta la imagen.", "Invalid photo.": "Foto no válida.", "Hourly photo limit reached.": "Alcanzaste el límite de fotos por hora.", "Server API key rejected.": "Se rechazó la clave API del servidor.", "Check API quota or retry later.": "Revisa la cuota de la API o inténtalo más tarde.", "Photo analysis failed. Check server configuration or try a clearer photo.": "Falló el análisis. Revisa el servidor o prueba con una foto más clara.", "Try a clear, close photo of one assignment.": "Prueba con una foto clara y cercana de una sola tarea.", "Could not read the assignment. Try again.": "No se pudo leer la tarea. Vuelve a intentarlo.", "Dragon": "Dragón", "Dragon Force": "Fuerza dragón", "Finish a hard task.": "Completa una tarea difícil.", "Fire": "Fuego", "Blaze": "Llamarada", "Defeat a boss.": "Derrota a un jefe.", "Water": "Agua", "Ripple": "Ondulación", "Finish an easy task.": "Completa una tarea fácil.", "Grass": "Planta", "Growth": "Crecimiento", "Finish a task on the day you add it.": "Completa una tarea el día en que la añades.", "Electric": "Eléctrico", "Quick Charge": "Carga rápida", "Finish before the due date.": "Termina antes de la fecha de entrega.", "Ghost": "Fantasma", "Moonlight": "Luz de luna", "Finish during Midnight mode (7 PM to 7 AM).": "Termina entre las 7 p. m. y las 7 a. m.", "Fighting": "Lucha", "Combo": "Combo", "Finish a project with at least three steps.": "Completa un proyecto de tres pasos o más.", "Psychic": "Psíquico", "Mind Link": "Enlace mental", "Complete a 25-minute Focus session.": "Completa una sesión de concentración de 25 minutos.", "Ice": "Hielo", "Ice Shield": "Escudo de hielo", "Finish on the due date.": "Termina el día de la entrega.", "Rock": "Roca", "Rock Solid": "Roca sólida", "Finish a medium task.": "Completa una tarea de dificultad media.", "Ground": "Tierra", "Deep Roots": "Raíces profundas", "Finish a task added on a previous day.": "Termina una tarea añadida en un día anterior.", "Steel": "Acero", "Iron Will": "Voluntad de acero", "Finish a task with a deadline on time or early.": "Completa una tarea con fecha de entrega dentro del plazo.", "Twilight": "Crepúsculo", "Finish between 4 PM and 7 PM.": "Termina entre las 4 y las 7 p. m.", "Fairy": "Hada", "Morning Glow": "Brillo matinal", "Finish between 7 AM and noon.": "Termina entre las 7 a. m. y el mediodía.", "Bug": "Bicho", "Swarm": "Enjambre", "Finish a project with two or more steps.": "Completa un proyecto de dos pasos o más.", "Poison": "Veneno", "Antidote": "Antídoto", "Clear an overdue task.": "Completa una tarea atrasada.", "Flying": "Volador", "Tailwind": "Viento a favor", "Finish a task without a deadline.": "Termina una tarea sin fecha de entrega.", "Normal": "Normal", "Steady Pace": "Paso firme", "Finish any assignment.": "Completa cualquier tarea."};
 Object.assign(spanish,{'Preview attack':'Probar ataque','Sign out':'Cerrar sesión','No class tasks yet.':'Todavía no hay tareas del curso.','▤ Class board':'▤ Tablón del curso','Class board':'Tablón del curso','Refresh':'Actualizar','Check a task to earn class XP. Uncheck to undo.':'Marca una tarea para sumar XP del curso. Desmárcala para deshacerlo.','Partner animations':'Animaciones del compañero','Play with your partner':'Jugar con tu compañero','Preview evolution':'Ver evolución de prueba','All badges':'Todas las insignias','Earned':'Obtenidas','In progress':'En progreso','Filter badges':'Filtrar insignias','Projects count once after the last step.':'Cada proyecto cuenta una vez al terminar el último paso.'});
 Object.assign(spanish,{'Publish to the whole class. Each student has a separate HP bar and earns 350 XP after completing all steps.':'Se publicará para todo el curso. Cada alumno tendrá su propia barra de vida y ganará 350 XP al completar todos los pasos.','Publish boss · 350 XP':'Publicar jefe · 350 XP','Subject':'Materia'});
+Object.assign(spanish,{
+ 'View all evolutions':'Ver todas las evoluciones',
+ 'Evolution gallery':'Galería de evoluciones',
+ 'Previous family':'Familia anterior','Next family':'Familia siguiente',
+ 'Evolution family':'Familia evolutiva','Movement':'Movimiento',
+ 'Enable partner animations in Settings to see movement.':'Activa las animaciones del compañero en Configuración para ver el movimiento.'
+});
 let language='en';
 try{if(profileStore.getItem('sq-language')==='es')language='es'}catch{}
 function tr(key){return language==='es'&&Object.hasOwn(spanish,key)?spanish[key]:key}
@@ -107,7 +114,9 @@ function drawDex(xp){
  if(active===i){
  const currentPet=$('pet');
  if(currentPet.dataset.name!==name){
-  currentPet.replaceChildren(partner(family,i));
+  const art=family===0?dragonSprite(i):partner(family,i);
+  currentPet.replaceChildren(art);
+  currentPet.dataset.type=roster[family].type;
   currentPet.dataset.name=name
  }
  $('say').textContent=name+(i===2?' · '+tr('Final form')+'':' · '+([2800,7800][i]-xp)+' '+tr('XP to evolve')+'')
@@ -488,21 +497,23 @@ function animatePartner(time,practice){
  stopPartnerMove();
  const form=stage(Number($('total').textContent));
  const type=roster[family].type;
+ if(practice)practiceStart=time;
+ homeAnimation=performGesture(art,type,form,practice)
+}
+function performGesture(art,type,form,practice){
  const gesture=partnerGestures[type][form];
  const transform=([x,y,angle,sx=1,sy=1])=>
   'translate('+x+'%,'+y+'%) rotate('+angle+'deg) scale('+sx+','+sy+')';
  if(practice){
-  practiceStart=time;
-  homeAnimation=art.animate([0,80,160,320,480,620,740,820,940,1080,1240].map(ms=>({
+  return art.animate([0,80,160,320,480,620,740,820,940,1080,1240].map(ms=>({
    offset:ms/1240,transform:attackPose(type,ms,true)
-  })),{duration:1240,easing:'linear'});
-  return
+  })),{duration:1240,easing:'linear'})
  }
  const poses=[[0,0,0],...gesturePoses[gesture],[0,0,gesture==='roll'?-360:0]];
  const center=gesture==='roll'||gesture==='spin';
  const frames=poses.map(pose=>({transform:transform(pose),transformOrigin:center?'50% 50%':'50% 86%',easing:'ease-in-out'}));
  const tempo=gesture==='doze'?2250:gesture==='dash'?920:1200+form*130;
- homeAnimation=art.animate(frames,{duration:tempo})
+ return art.animate(frames,{duration:tempo})
 }
 function partnerActivity(ctx,time,type){
  const blocked=interval!==null||document.hidden||document.querySelector('dialog[open]');
@@ -567,6 +578,8 @@ function animateWorld(time){
   const type=roster[family].type;
   drawEffects(ctx,time/1000,type,interval!==null,burst);
   partnerActivity(ctx,time,type);
+  const art=$('pet').firstElementChild;
+  if(art?.pose)art.pose(interval===null?time:time*.35,true,practiceStart!==null);
   lastFrame=time
  }
  frameID=requestAnimationFrame(animateWorld)
@@ -587,11 +600,11 @@ function rewardMotion(old,total,boss){
  react(boss?'boss':'win',Math.floor(total/200)>Math.floor(old/200));
  if(stage(total)>stage(old))showEvolution(stage(old),stage(total),false)
 }
-function showEvolution(from,to,preview){
- const box=$('evolve'),line=families[family];
+function showEvolution(from,to,preview,selected=family){
+ const box=$('evolve'),line=families[selected];
  $('evoTitle').textContent=preview?tr('Preview evolution'):tr('Evolution!');
  $('evoNames').textContent=line[from]+' → '+line[to];
- $('evoArt').replaceChildren(partner(family,from),partner(family,to));
+ $('evoArt').replaceChildren(partner(selected,from),partner(selected,to));
  box.showModal();clearTimeout(evoTimer);
  evoTimer=setTimeout(()=>box.close(),4300)
 }
@@ -600,6 +613,7 @@ function changeMotion(on){
  motion=on;$('motionOn').checked=on;
  document.documentElement.classList.toggle('still',!on);
  cancelAnimationFrame(frameID);burst=null;
+ if(!on)$('pet').firstElementChild?.pose?.(0,false);
  $('scene').classList.remove('cheer','victory','gold','meditating');
  $('spark').getContext('2d').clearRect(0,0,320,104);
  if(on){setFocusMotion(interval!==null);frameID=requestAnimationFrame(animateWorld)}
@@ -943,3 +957,103 @@ if(account.admin){
  setInterval(loadVisits,20000);
  document.addEventListener('visibilitychange',loadVisits)
 }
+
+// The gallery owns its selection and animation clock independently of the account.
+let galleryForm=0, galleryAnimation=null, galleryFrame=0;
+const galleryCanvas=$('galleryFx').getContext('2d');
+let galleryShot=null, nextGalleryGesture=0;
+
+function stopGallery(){
+ cancelAnimationFrame(galleryFrame);
+ galleryAnimation?.cancel();
+ galleryShot=null;
+ galleryCanvas.clearRect(0,0,320,112)
+}
+function galleryAction(attack){
+ const art=$('galleryPose').firstElementChild;
+ if(!motion||!art)return;
+ galleryAnimation?.cancel();
+ const now=performance.now();
+ galleryShot=attack?now:null;
+ nextGalleryGesture=now+4700;
+ const type=roster[$('familySelect').selectedIndex].type;
+ galleryAnimation=performGesture($('galleryPose'),type,galleryForm,attack)
+}
+function drawGallery(time){
+ if(!$('gallery').open||!motion)return;
+ const art=$('galleryPose').firstElementChild;
+ art.pose?.(time,true,galleryShot!==null);
+ galleryCanvas.clearRect(0,0,320,112);
+ if(galleryShot!==null){
+  const ms=time-galleryShot;
+  if(ms>=1240)galleryShot=null;
+  else if(ms>=0){
+   const type=roster[$('familySelect').selectedIndex].type;
+   galleryCanvas.save();
+   galleryCanvas.translate(307,11);
+   galleryCanvas.scale(-1,.84);
+   moveFrame(galleryCanvas,type,ms,true);
+   galleryCanvas.restore()
+  }
+ }else if(time>=nextGalleryGesture)galleryAction(false);
+ galleryFrame=requestAnimationFrame(drawGallery)
+}
+function selectGalleryForm(index){
+ stopGallery();
+ galleryForm=index;
+ const selected=$('familySelect').selectedIndex;
+ const row=roster[selected];
+ const art=selected===0?dragonSprite(index):partner(selected,index);
+ const pose=$('galleryPose');
+ pose.classList.toggle('fitted',selected!==0);
+ if(selected!==0){
+  const fit=()=>positionFighter(art,row.names[index],index);
+  if(art.tagName==='IMG')art.decode().then(fit).catch(()=>{});
+  else art.addEventListener('sprite-ready',fit,{once:true})
+ }
+ pose.replaceChildren(art);
+ $('galleryName').textContent=row.names[index]+' · '+tr(row.type);
+ const move=bossMoves[row.type][language==='es'?1:0];
+ $('galleryAttack').textContent='⚡ '+move;
+ for(const [i,button] of Array.from($('galleryForms').children).entries()){
+  button.setAttribute('aria-pressed',String(i===index))
+ }
+ $('galleryMotion').hidden=motion;
+ for(const button of document.querySelectorAll('.galleryActions button'))button.disabled=!motion;
+ if(motion){
+  nextGalleryGesture=performance.now()+1300;
+  galleryFrame=requestAnimationFrame(drawGallery)
+ }
+}
+function selectGalleryFamily(index,form=0){
+ const selected=(index+roster.length)%roster.length;
+ $('familySelect').selectedIndex=selected;
+ $('galleryForms').replaceChildren();
+ roster[selected].names.forEach((name,i)=>{
+  const button=node('button','',$('galleryForms'));
+  const art=partner(selected,i);
+  art.setAttribute('aria-hidden','true');
+  button.append(art);
+  node('strong',name,button);
+  node('small',tr('Level')+' '+[1,15,40][i],button);
+  button.onclick=()=>selectGalleryForm(i)
+ });
+ selectGalleryForm(form)
+}
+$('openGallery').onclick=()=>{
+ $('familySelect').replaceChildren();
+ for(const row of roster)node('option',row.names[0],$('familySelect'));
+ $('gallery').showModal();
+ landscape(new Date().getHours()>=7&&new Date().getHours()<19,'gallerySky');
+ selectGalleryFamily(family,stage(Number($('total').textContent)))
+};
+$('prevFamily').onclick=()=>selectGalleryFamily($('familySelect').selectedIndex-1);
+$('nextFamily').onclick=()=>selectGalleryFamily($('familySelect').selectedIndex+1);
+$('familySelect').onchange=()=>selectGalleryFamily($('familySelect').selectedIndex);
+$('galleryGesture').onclick=()=>galleryAction(false);
+$('galleryAttack').onclick=()=>galleryAction(true);
+$('galleryEvolve').onclick=()=>{
+ const from=Math.min(galleryForm,1);
+ showEvolution(from,from+1,true,$('familySelect').selectedIndex)
+};
+$('gallery').onclose=()=>{if(!$('gallery').open)stopGallery()};

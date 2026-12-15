@@ -117,7 +117,22 @@ function moveFrame(c,type,time,overlay=false){
  if(time<160){
   for(let i=0;i<6;i++){const a=i*Math.PI/3+time/160,r=28-time/7;mark(73+Math.cos(a)*r,68+Math.sin(a)*r)}
  }else if(time<740){
-  if(kind==='bolt'||kind==='beam'){
+  if(type==='Dragon'){
+   // Two interwoven streams converge at the point of impact.
+   for(let i=24;i>=0;i--){
+    const u=p-i*.013;
+    if(u<0)continue;
+    const twist=u*Math.PI*6-time*.009;
+    const spread=Math.sin(Math.PI*u)*13;
+    const size=1+Math.floor((24-i)/6);
+    const px=73+167*u,py=68-17*u;
+    dot(px,py+Math.sin(twist)*spread,size,'#65dfff');
+    dot(px,py-Math.sin(twist)*spread,size,'#ffd37d')
+   }
+   c.shadowBlur=9;
+   mark(x,y,4,'#80b5ff');
+   mark(x,y,2,'#fffbea')
+  }else if(kind==='bolt'||kind==='beam'){
    const path=[[73,68]];
    for(let i=1;i<=18;i++){
     const a=p*i/18;
