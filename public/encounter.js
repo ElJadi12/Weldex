@@ -224,6 +224,40 @@ function defeatFrame(ctx,enemy,elapsed){
  ctx.restore()
 }
 
+// Use the same anticipation, release and recovery for training and real hits.
+function attackPose(type,ms,practice=false){
+ const kind=bossMoves[type][2];
+ const direction=practice?-1:1;
+ const clamp=n=>Math.max(0,Math.min(1,n));
+ const charge=Math.sin(Math.PI*clamp(ms/320));
+ const travel=clamp((ms-160)/580);
+ const recovery=1-clamp((ms-740)/340);
+ const thrust=Math.sin(Math.PI*travel);
+ let x=-9*charge;
+ let y=0;
+ let angle=-9*charge;
+ if(kind==='rush'){
+  x+=(practice?24:171)*travel*travel*recovery;
+  y=-14*thrust;
+  angle+=17*travel*recovery
+ }else if(kind==='quake'){
+  y=-18*Math.sin(Math.PI*clamp(ms/390));
+  x+=6*thrust;
+  angle+=8*thrust
+ }else if(kind==='lob'||kind==='volley'||kind==='gust'){
+  x+=12*thrust;
+  y=-20*thrust;
+  angle+=15*Math.sin(2*Math.PI*travel)*thrust
+ }else{
+  const kick=Math.sin(Math.PI*clamp((ms-160)/300));
+  x+=15*kick+4*thrust;
+  y=-(kind==='pulse'||kind==='orb'?12:5)*thrust;
+  angle+=12*kick+4*thrust
+ }
+ const squash=.13*charge+(kind==='quake' ? .16*Math.sin(Math.PI*clamp((ms-390)/200)):0);
+ return 'translate('+direction*x+'%,'+y+'%) rotate('+direction*angle+'deg) scale('+(1+squash)+','+(1-squash)+')'
+}
+
 async function playMove(panel,preview=false){
  if(!panel||panel.classList.contains('attacking')||panel.classList.contains('fallen'))return;
  const {name,move,type}=panel.dataset;
@@ -252,7 +286,6 @@ async function playMove(panel,preview=false){
  };
  try{
   if(!motion){hit();await new Promise(r=>setTimeout(r,650));return}
-  const rush=bossMoves[type][2]==='rush';
   const ally=panel.querySelector('.duelAlly'),enemy=panel.querySelector('.duelEnemy');
   const start=performance.now();
   let victoryShown=false;
@@ -262,10 +295,8 @@ async function playMove(panel,preview=false){
    function frame(now){
     const t=now-start;
     if(!panel.isConnected||!motion||t>duration||document.hidden){clearTimeout(timer);resolve();return}
-    const p=Math.max(0,Math.min(1,(t-160)/580));
-    const windup=t<160?-7*t/160:-7*(1-p);
-    const dx=t>740?(rush?132:0)*Math.max(0,1-(t-740)/300):windup+(rush?132*p:12*Math.sin(p*Math.PI));
-    ally.style.transform='translate('+dx/0.76+'%,'+(-12*Math.sin(p*Math.PI))+'%)';
+    ally.style.transform=attackPose(type,t);
+    ally.style.transformOrigin='50% 92%';
     if(t>=impact)hit();
     if(t<impact||!finalHit){
      if(t>=impact){

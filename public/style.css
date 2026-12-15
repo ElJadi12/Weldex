@@ -236,3 +236,4 @@ nav,.actions{flex-wrap:wrap}#settings label{margin-top:20px}html[lang=es] .actio
  .bossHealth{padding-inline:8px}
  .hpTitle{font-size:15px}
 }
+#scene .hud,#scene #say{z-index:1;pointer-events:none}

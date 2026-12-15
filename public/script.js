@@ -105,7 +105,11 @@ function drawDex(xp){
  text.textContent=('#'+String(roster[family].numbers[i]).padStart(3,'0'))+' · '+name+' — '+(active===i?tr('Partner'):active>i?tr('Registered'):''+tr('Unlock at Lv.')+' '+[1,15,40][i]+' · '+([0,2800,7800][i]-xp).toLocaleString('en-US')+' '+tr('XP left')+'');
  if(i>active)img.className+=' shadow';
  if(active===i){
- $('pet').replaceChildren(partner(family,i));
+ const currentPet=$('pet');
+ if(currentPet.dataset.name!==name){
+  currentPet.replaceChildren(partner(family,i));
+  currentPet.dataset.name=name
+ }
  $('say').textContent=name+(i===2?' · '+tr('Final form')+'':' · '+([2800,7800][i]-xp)+' '+tr('XP to evolve')+'')
  }
  entry.append(img,text);$('dexList').append(entry)
@@ -355,7 +359,11 @@ function selectDragon(i){
 
  for(const id of (account.owner?['guide','choices']:['choices']))Array.from($(id).children).forEach((btn,k)=>btn.setAttribute('aria-pressed',i===k));
 }
-$('pet').onclick=()=>react('hello');
+$('pet').onclick=()=>{
+ if(interval!==null){react('hello');return}
+ burst={start:performance.now()/1000,hello:true};
+ animatePartner(performance.now(),true)
+};
 selectDragon(0);
 function celebrate(xp,rank){
 
@@ -419,8 +427,108 @@ const shapes={
  metal:['.#.','#.#','.#.'],moon:['.##','#..','#..','.##'],heart:['.#.#.','#####','.###.','..#..'],
  wing:['#...#','##.##','..#..','.#.#.'],drop:['.#.','###','.#.'],wind:['....##','####..','..###.'],plus:['.#.','###','.#.']
 };
+// The three forms in each family can move differently, even when they share a type.
+const partnerGestures = {
+ Dragon:   ['coil','glide','soar'],
+ Fire:     ['hop','roar','soar'],
+ Water:    ['bounce','hop','stomp'],
+ Grass:    ['tilt','glide','bow'],
+ Electric: ['bounce','dash','hop'],
+ Ghost:    ['float','phase','grin'],
+ Fighting: ['flex','stomp','flex'],
+ Psychic:  ['float','bow','phase'],
+ Ice:      ['sniff','stomp','roar'],
+ Rock:     ['flex','roll','stomp'],
+ Ground:   ['hop','dash','glide'],
+ Steel:    ['glide','float','stomp'],
+ Dark:     ['sniff','roar','soar'],
+ Fairy:    ['bow','spin','float'],
+ Bug:      ['coil','tilt','soar'],
+ Poison:   ['tilt','dash','roar'],
+ Flying:   ['bounce','glide','soar'],
+ Normal:   ['doze','bounce','doze']
+};
+
+// Horizontal and vertical offsets are in percent of the sprite's own box.
+// Each tuple ends with the angle and optional horizontal and vertical scales.
+const gesturePoses = {
+ coil: [[3,0,9,1.05,.92],[-5,0,-12],[-2,-5,-6,.94,1.07],[2,0,5]],
+ glide: [[3,-6,5],[-9,-14,-10],[-14,-8,-7],[-5,-4,4]],
+ soar: [[0,0,-4,1.08,.88],[-4,-19,5],[-10,-23,-5],[-13,-12,-12],[-3,0,2,1.08,.9]],
+ hop: [[0,0,0,1.12,.85],[-4,-18,-8],[-7,-22,-4],[-9,0,0,1.1,.9],[-4,-6,5]],
+ bounce: [[0,0,0,1.1,.83],[-6,-15,-8],[-9,0,0,1.08,.88],[-4,-10,7],[0,0,0,1.05,.95]],
+ roar: [[-3,0,-9,1.06,.9],[4,0,12,.99,1.09],[3,0,10,1.05,1.07],[-5,0,-7]],
+ tilt: [[0,0,-13],[0,0,-13],[0,0,11],[0,0,11]],
+ bow: [[0,-4,4],[-3,0,-15,1,.87],[-3,0,-15,1,.87],[0,-2,3]],
+ dash: [[4,0,6,1.07,.9],[-18,-3,-13],[-20,0,5],[-17,0,8],[1,-2,10]],
+ float: [[-6,-9,-6],[0,-18,0],[6,-9,6],[0,-3,0]],
+ phase: [[0,-6,-7],[-4,-12,0,.08,1.08],[-16,-10,0,.08,1.08],[-14,-4,7],[-7,-8,-6]],
+ grin: [[0,0,-7,1.07,.91],[-4,-6,4,1.12,1.06],[-5,-4,-4,1.13,1.08],[-4,-6,4,1.1,1.07]],
+ flex: [[0,0,-4,1.08,.9],[0,-3,2,1.12,1.04],[0,-3,-2,1.14,1.04],[0,0,0,1.04,.98]],
+ stomp: [[4,-5,7],[-3,0,-4,1.11,.83],[-4,0,0],[-8,-5,-7],[-4,0,4,1.1,.85]],
+ sniff: [[-3,0,-6],[-6,0,-12,1,.9],[-4,0,-7],[-7,0,-14,1,.9],[-4,0,-5]],
+ roll: [[-8,-3,-70],[-15,-6,-155],[-21,-4,-235],[-18,-2,-315],[-11,0,-360]],
+ spin: [[0,-4,0,.4,1],[0,-8,0,-1,1],[0,-9,0,-.1,1],[0,-6,0,1,1]],
+ doze: [[0,0,-3,1.04,.94],[0,0,-6,1.12,.79],[0,0,-6,1.12,.79],[0,0,-3,1.05,.91]]
+};
+let homeAnimation=null;
+let practiceStart=null;
+let nextGesture=performance.now()+3500;
+let practiceNext=false;
+
+function stopPartnerMove(){
+ homeAnimation?.cancel();
+ homeAnimation=null;
+ practiceStart=null;
+ nextGesture=performance.now()+8000+Math.random()*6000
+}
+function animatePartner(time,practice){
+ const art=$('pet').querySelector('.sprite');
+ if(!art||!motion||!art.animate)return;
+ stopPartnerMove();
+ const form=stage(Number($('total').textContent));
+ const type=roster[family].type;
+ const gesture=partnerGestures[type][form];
+ const transform=([x,y,angle,sx=1,sy=1])=>
+  'translate('+x+'%,'+y+'%) rotate('+angle+'deg) scale('+sx+','+sy+')';
+ if(practice){
+  practiceStart=time;
+  homeAnimation=art.animate([0,80,160,320,480,620,740,820,940,1080,1240].map(ms=>({
+   offset:ms/1240,transform:attackPose(type,ms,true)
+  })),{duration:1240,easing:'linear'});
+  return
+ }
+ const poses=[[0,0,0],...gesturePoses[gesture],[0,0,gesture==='roll'?-360:0]];
+ const center=gesture==='roll'||gesture==='spin';
+ const frames=poses.map(pose=>({transform:transform(pose),transformOrigin:center?'50% 50%':'50% 86%',easing:'ease-in-out'}));
+ const tempo=gesture==='doze'?2250:gesture==='dash'?920:1200+form*130;
+ homeAnimation=art.animate(frames,{duration:tempo})
+}
+function partnerActivity(ctx,time,type){
+ const blocked=interval!==null||document.hidden||document.querySelector('dialog[open]');
+ if(blocked)return;
+ if(time>=nextGesture){
+  animatePartner(time,practiceNext);
+  practiceNext=!practiceNext
+ }
+ if(practiceStart===null)return;
+ const ms=time-practiceStart;
+ if(ms>=1240){practiceStart=null;return}
+ // Mirror the battlefield so practice shots travel left from the home platform.
+ ctx.save();
+ const panel=$('scene');
+ const pet=$('pet');
+ const originX=320*(pet.offsetLeft+pet.offsetWidth*.36)/panel.clientWidth;
+ const originY=104*(pet.offsetTop+pet.offsetHeight*.52)/panel.clientHeight;
+ ctx.translate(originX+30,originY-36);
+ ctx.scale(-.41,.53);
+ moveFrame(ctx,type,ms,true);
+ ctx.restore()
+}
+
 let reactionTimer,motion=false,burst=null,frameID=0,lastFrame=-100,evoTimer;
 function setFocusMotion(on){
+ if(on)stopPartnerMove();
  if(motion)$('scene').classList.toggle('meditating',on);
 }
 function drawEffects(ctx,t,type,focus,burst){
@@ -455,13 +563,17 @@ function drawEffects(ctx,t,type,focus,burst){
 function animateWorld(time){
  if(!motion)return;
  if(time-lastFrame>=48){
-  drawEffects($('spark').getContext('2d'),time/1000,roster[family].type,interval!==null,burst);
+  const ctx=$('spark').getContext('2d');
+  const type=roster[family].type;
+  drawEffects(ctx,time/1000,type,interval!==null,burst);
+  partnerActivity(ctx,time,type);
   lastFrame=time
  }
  frameID=requestAnimationFrame(animateWorld)
 }
 function react(kind,gold=false){
  if(!motion)return;
+ stopPartnerMove();
  burst={start:performance.now()/1000,hello:kind==='hello',boss:kind==='boss',gold};
  const scene=$('scene');scene.classList.remove('cheer','victory','gold');
  void scene.offsetWidth;
@@ -484,6 +596,7 @@ function showEvolution(from,to,preview){
  evoTimer=setTimeout(()=>box.close(),4300)
 }
 function changeMotion(on){
+ stopPartnerMove();
  motion=on;$('motionOn').checked=on;
  document.documentElement.classList.toggle('still',!on);
  cancelAnimationFrame(frameID);burst=null;
@@ -499,6 +612,9 @@ $('motionOn').onchange=()=>{
  changeMotion($('motionOn').checked);
  try{profileStore.setItem('sq-motion',String(motion))}catch{}
 };
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)stopPartnerMove()
+});
 if(typeof requestAnimationFrame==='function'){
  let pref=null;try{pref=profileStore.getItem('sq-motion')}catch{}
  changeMotion(pref===null?!matchMedia('(prefers-reduced-motion: reduce)').matches:pref==='true')
