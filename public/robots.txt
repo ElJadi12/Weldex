@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /auth
+Disallow: /board
+Disallow: /analyze
+
+Sitemap: https://studyquest-aula.silkyguppy13.chatgpt.site/sitemap.xml

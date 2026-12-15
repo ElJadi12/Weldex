@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36">
+  <title>Weldex</title>
+  <g fill="#0c192b">
+    <!-- Poké Ball above the spine -->
+    <path d="M14 1h8v2h4v2h2v4h2v8h-2v4h-2v2h-4v2h-8v-2h-4v-2H8v-4H6V9h2V5h2V3h4z"/>
+    <path fill="#ec4b46" d="M14 3h8v2h4v4h2v3H8V9h2V5h4z"/>
+    <path fill="#ff7361" d="M14 3h8v2h-8v2h-2v2h-2V5h4z"/>
+    <path fill="#b73145" d="M24 5h2v4h2v3h-4z"/>
+    <path fill="#fff6db" d="M12 6h4v2h-2v2h-2z"/>
+    <path fill="#faf9ec" d="M8 14h20v3h-2v4h-4v2h-8v-2h-4v-4H8z"/>
+    <path fill="#a1bed0" d="M24 14h4v3h-2v4h-4v2h-8v-2h6v-2h4z"/>
+    <path d="M15 8h6v2h2v6h-2v2h-6v-2h-2v-6h2z"/>
+    <path fill="#fcfbf3" d="M16 10h4v1h1v4h-1v1h-4v-1h-1v-4h1z"/>
+    <path fill="#a9cbd7" d="M17 12h2v2h-2z"/>
+    <!-- Open book -->
+    <path d="M0 17h3v-2h4v2h4v2h4v2h6v-2h4v-2h4v-2h4v2h3v14h-8v2h-6v2h-8v-2H8v-2H0z"/>
+    <path fill="#38aa9e" d="M2 20h5v2h6v3h10v-3h6v-2h5v9h-7v2h-6v2h-6v-2H9v-2H2z"/>
+    <path fill="#93efd0" d="M2 20h3v5h6v2h5v2h4v-2h5v-2h6v-5h3v7h-7v2h-6v2h-6v-2H9v-2H2z"/>
+    <path d="M3 18h5v2h5v2h10v-2h5v-2h5v7h-6v2h-6v2h-6v-2H9v-2H3z"/>
+    <path fill="#fff4d7" d="M5 17h2v2h4v2h4v2h2v4h-2v-2h-5v-2H5zM31 17h-2v2h-4v2h-4v2h-2v4h2v-2h5v-2h5z"/>
+    <path fill="#ffcf68" d="M3 3h2v2h2v2H5v2H3V7H1V5h2zM31 0h2v3h3v2h-3v3h-2V5h-3V3h3z"/>
+  </g>
+</svg>
