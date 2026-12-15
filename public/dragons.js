@@ -49,7 +49,8 @@ function dragonSprite(form){
  let parts,previousFrame=null;
  image.onload=()=>{
   parts=dragonParts(image,form);
-  sprite.pose(0,false)
+  sprite.pose(0,false);
+  sprite.dispatchEvent(new Event("sprite-ready"))
  };
 
  function pivot(part,x,y,angle,stretch=1){

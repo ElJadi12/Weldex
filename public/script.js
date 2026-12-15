@@ -114,7 +114,7 @@ function drawDex(xp){
  if(active===i){
  const currentPet=$('pet');
  if(currentPet.dataset.name!==name){
-  const art=family===0?dragonSprite(i):partner(family,i);
+  const art=movingPartner(family,i);
   currentPet.replaceChildren(art);
   currentPet.dataset.type=roster[family].type;
   currentPet.dataset.name=name
@@ -578,6 +578,7 @@ function animateWorld(time){
   const type=roster[family].type;
   drawEffects(ctx,time/1000,type,interval!==null,burst);
   partnerActivity(ctx,time,type);
+  animateBattles(time,true);
   const art=$('pet').firstElementChild;
   if(art?.pose)art.pose(interval===null?time:time*.35,true,practiceStart!==null);
   lastFrame=time
@@ -613,7 +614,10 @@ function changeMotion(on){
  motion=on;$('motionOn').checked=on;
  document.documentElement.classList.toggle('still',!on);
  cancelAnimationFrame(frameID);burst=null;
- if(!on)$('pet').firstElementChild?.pose?.(0,false);
+ if(!on){
+  $('pet').firstElementChild?.pose?.(0,false);
+  animateBattles(0,false)
+ }
  $('scene').classList.remove('cheer','victory','gold','meditating');
  $('spark').getContext('2d').clearRect(0,0,320,104);
  if(on){setFocusMotion(interval!==null);frameID=requestAnimationFrame(animateWorld)}
@@ -1003,7 +1007,7 @@ function selectGalleryForm(index){
  galleryForm=index;
  const selected=$('familySelect').selectedIndex;
  const row=roster[selected];
- const art=selected===0?dragonSprite(index):partner(selected,index);
+ const art=movingPartner(selected,index);
  const pose=$('galleryPose');
  pose.classList.toggle('fitted',selected!==0);
  if(selected!==0){

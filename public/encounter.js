@@ -47,8 +47,7 @@ function encounter(host,hp,max){
  showBossHP(panel,hp);
  const field=node('div','',panel);field.className='duel';
  const ally=node('div','',field);ally.className='duelAlly';
- const enemy=node('img','',field);enemy.className='duelEnemy';
- enemy.width=96;enemy.height=96;enemy.alt='Giratina';enemy.src='/giratina.webp?v=sprite';
+ field.append(giratinaSprite());
  const fx=node('canvas','',field);fx.className='duelFX';
  fx.width=320;fx.height=112;fx.setAttribute('aria-hidden','true');
  const caption=node('div','',panel);caption.className='duelText';caption.setAttribute('role','status');
@@ -81,15 +80,34 @@ function setFighter(panel){
  const level=stage(Number($('total').textContent)),r=roster[family];
  const name=r.names[level],move=bossMoves[r.type][language==='es'?1:0];
  if(panel.dataset.name!==name){
-  const art=partner(family,level);
+  const art=movingPartner(family,level);
   art.setAttribute('aria-hidden','true');
-  if(art.tagName==='IMG')art.decode().then(()=>positionFighter(art,name,level)).catch(()=>{});
-  else art.addEventListener('sprite-ready',()=>positionFighter(art,name,level),{once:true});
+  art.addEventListener('sprite-ready',()=>positionFighter(art,name,level),{once:true});
   panel.querySelector('.duelAlly').replaceChildren(art)
  }
  Object.assign(panel.dataset,{name,move,type:r.type});
  panel.querySelector('.duelText').textContent=panel.classList.contains('fallen')?
   (language==='es'?'¡Giratina derrotado!':'Giratina defeated!'):name+'  ·  '+move;
+}
+// Animate only visible cards. Closed dialogs and scrolled-off bosses stay idle.
+let lastBattlePaint=-100;
+function animateBattles(time,active){
+ if(active&&time-lastBattlePaint<75)return;
+ lastBattlePaint=time;
+ const modal=document.querySelector('dialog[open]');
+ for(const panel of document.querySelectorAll('.encounter')){
+  if(active){
+   if(modal&&!modal.contains(panel))continue;
+   const rect=panel.getBoundingClientRect();
+   if(!rect.height||rect.top>=innerHeight||rect.bottom<=0)continue
+  }
+  const ally=panel.querySelector('.duelAlly').firstElementChild;
+  ally.pose(time,active,panel.classList.contains('attacking'));
+  if(panel.classList.contains('fallen'))continue;
+  const critical=panel.querySelector('.hpGauge').dataset.health==='low';
+  const enemy=panel.querySelector('.duelEnemy');
+  enemy.pose(critical?time*1.45:time,active,critical)
+ }
 }
 function syncFighters(){
  for(const panel of document.querySelectorAll('.encounter:not(.attacking)'))setFighter(panel)
@@ -200,7 +218,7 @@ function defeatFrame(ctx,enemy,elapsed){
   ctx.shadowBlur=0;
   ring(radius*.83,5*open,'#5c398e')
  }
- if(drop<1&&enemy.naturalWidth){
+ if(drop<1&&enemy.width){
   ctx.save();
   ctx.beginPath();ctx.rect(0,0,320,y+1);ctx.clip();
   const dx=12*recoil+Math.sin(elapsed*.042)*2*(1-drop);
