@@ -264,7 +264,7 @@ nav,.actions{flex-wrap:wrap}#settings label{margin-top:20px}html[lang=es] .actio
 #galleryForms small{color:inherit;font:13px system-ui}
 .galleryActions{grid-template-columns:1fr 1fr}
 .galleryActions button{padding:8px 4px;min-height:44px;font-size:14px}
-#galleryEvolve{grid-column:1/-1}
+
 
 #galleryPose{position:absolute;inset:0;transform-origin:50% 90%}
 #galleryPose.fitted{inset:7% 8% 11%}

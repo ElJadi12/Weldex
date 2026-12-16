@@ -418,7 +418,7 @@ function selectDragon(i){
 $('pet').onclick=()=>{
  if(interval!==null){react('hello');return}
  burst={start:performance.now()/1000,hello:true};
- animatePartner(performance.now(),true)
+ animatePartner(performance.now())
 };
 selectDragon(0);
 function celebrate(xp,rank){
@@ -483,92 +483,32 @@ const shapes={
  metal:['.#.','#.#','.#.'],moon:['.##','#..','#..','.##'],heart:['.#.#.','#####','.###.','..#..'],
  wing:['#...#','##.##','..#..','.#.#.'],drop:['.#.','###','.#.'],wind:['....##','####..','..###.'],plus:['.#.','###','.#.']
 };
-// The three forms in each family can move differently, even when they share a type.
-const partnerGestures = {
- Dragon:   ['coil','glide','soar'],
- Fire:     ['hop','roar','soar'],
- Water:    ['bounce','hop','stomp'],
- Grass:    ['tilt','glide','bow'],
- Electric: ['bounce','dash','hop'],
- Ghost:    ['float','phase','grin'],
- Fighting: ['flex','stomp','flex'],
- Psychic:  ['float','bow','phase'],
- Ice:      ['sniff','stomp','roar'],
- Rock:     ['flex','roll','stomp'],
- Ground:   ['hop','dash','glide'],
- Steel:    ['glide','float','stomp'],
- Dark:     ['sniff','roar','soar'],
- Fairy:    ['bow','spin','float'],
- Bug:      ['coil','tilt','soar'],
- Poison:   ['tilt','dash','roar'],
- Flying:   ['bounce','glide','soar'],
- Normal:   ['doze','bounce','doze']
-};
-
-// Horizontal and vertical offsets are in percent of the sprite's own box.
-// Rotate a rigid sprite without changing its proportions.
-const gesturePoses = {
- coil: [[3,0,9],[-5,0,-12],[-2,-5,-6],[2,0,5]],
- glide: [[3,-6,5],[-9,-14,-10],[-14,-8,-7],[-5,-4,4]],
- soar: [[0,0,-4],[-4,-19,5],[-10,-23,-5],[-13,-12,-12],[-3,0,2]],
- hop: [[0,0,0],[-4,-18,-8],[-7,-22,-4],[-9,0,0],[-4,-6,5]],
- bounce: [[0,0,0],[-6,-15,-8],[-9,0,0],[-4,-10,7],[0,0,0]],
- roar: [[-3,0,-9],[4,0,12],[3,0,10],[-5,0,-7]],
- tilt: [[0,0,-13],[0,0,-13],[0,0,11],[0,0,11]],
- bow: [[0,-4,4],[-3,0,-15],[-3,0,-15],[0,-2,3]],
- dash: [[4,0,6],[-18,-3,-13],[-20,0,5],[-17,0,8],[1,-2,10]],
- float: [[-6,-9,-6],[0,-18,0],[6,-9,6],[0,-3,0]],
- phase: [[0,-6,-7],[-4,-12,0],[-16,-10,0],[-14,-4,7],[-7,-8,-6]],
- grin: [[0,0,-7],[-4,-6,4],[-5,-4,-4],[-4,-6,4]],
- flex: [[0,0,-4],[0,-3,2],[0,-3,-2],[0,0,0]],
- stomp: [[4,-5,7],[-3,0,-4],[-4,0,0],[-8,-5,-7],[-4,0,4]],
- sniff: [[-3,0,-6],[-6,0,-12],[-4,0,-7],[-7,0,-14],[-4,0,-5]],
- roll: [[-8,-3,-70],[-15,-6,-155],[-21,-4,-235],[-18,-2,-315],[-11,0,-360]],
- spin: [[-2,-4,-10],[0,-8,-18],[3,-9,12],[0,-6,8]],
- doze: [[0,0,-3],[0,0,-6],[0,0,-6],[0,0,-3]]
-};
-let homeAnimation=null;
-let practiceStart=null;
-let nextGesture=performance.now()+3500;
-let practiceNext=false;
-
+// Native loops provide all idle movement. Practice attacks never change HP or XP.
+const attackInterval=10000;
+let homeAnimation=null,practiceStart=null,nextHomeAttack=performance.now()+attackInterval;
 function stopPartnerMove(){
  homeAnimation?.cancel();
  homeAnimation=null;
  practiceStart=null;
- nextGesture=performance.now()+8000+Math.random()*6000
+ nextHomeAttack=performance.now()+attackInterval
 }
-function animatePartner(time,practice){
+function animatePartner(time){
  const art=$('pet').querySelector('.sprite');
- if(!art||!motion||!art.animate)return;
+ if(!art||!motion)return;
  stopPartnerMove();
- const form=stage(Number($('total').textContent));
- const type=roster[family].type;
- if(practice)practiceStart=time;
- homeAnimation=performGesture(art,type,form,practice)
+ practiceStart=time;
+ nextHomeAttack=time+attackInterval;
+ homeAnimation=practicePose(art,roster[family].type)
 }
-function performGesture(art,type,form,practice){
- const gesture=partnerGestures[type][form];
- const transform=([x,y,angle])=>
-  'translate('+x+'%,'+y+'%) rotate('+angle+'deg)';
- if(practice){
-  return art.animate([0,80,160,320,480,620,740,820,940,1080,1240].map(ms=>({
-   offset:ms/1240,transform:attackPose(type,ms,true)
-  })),{duration:1240,easing:'linear'})
- }
- const poses=[[0,0,0],...gesturePoses[gesture],[0,0,gesture==='roll'?-360:0]];
- const center=gesture==='roll'||gesture==='spin';
- const frames=poses.map(pose=>({transform:transform(pose),transformOrigin:center?'50% 50%':'50% 86%',easing:'ease-in-out'}));
- const tempo=gesture==='doze'?2250:gesture==='dash'?920:1200+form*130;
- return art.animate(frames,{duration:tempo})
+function practicePose(art,type){
+ return art.animate?.([0,80,160,320,480,620,740,820,940,1080,1240].map(ms=>({
+  offset:ms/1240,transform:attackPose(type,ms,true)
+ })),{duration:1240,easing:'linear'})
 }
 function partnerActivity(ctx,time,type){
  const blocked=interval!==null||document.hidden||document.querySelector('dialog[open]');
- if(blocked)return;
- if(time>=nextGesture){
-  animatePartner(time,practiceNext);
-  practiceNext=!practiceNext
- }
+ if(blocked){nextHomeAttack=time+attackInterval;return}
+ if(time>=nextHomeAttack)animatePartner(time);
  if(practiceStart===null)return;
  const ms=time-practiceStart;
  if(ms>=1240){practiceStart=null;return}
@@ -1013,7 +953,7 @@ if(account.admin){
 // The gallery owns its selection and animation clock independently of the account.
 let galleryForm=0, galleryAnimation=null, galleryFrame=0;
 const galleryCanvas=$('galleryFx').getContext('2d');
-let galleryShot=null, nextGalleryGesture=0;
+let galleryShot=null, nextGalleryAttack=0;
 
 function stopGallery(){
  cancelAnimationFrame(galleryFrame);
@@ -1021,15 +961,15 @@ function stopGallery(){
  galleryShot=null;
  galleryCanvas.clearRect(0,0,320,112)
 }
-function galleryAction(attack){
+function galleryAction(){
  const art=$('galleryPose').firstElementChild;
  if(!motion||!art)return;
  galleryAnimation?.cancel();
  const now=performance.now();
- galleryShot=attack?now:null;
- nextGalleryGesture=now+4700;
+ galleryShot=now;
+ nextGalleryAttack=now+attackInterval;
  const type=roster[$('familySelect').selectedIndex].type;
- galleryAnimation=performGesture($('galleryPose'),type,galleryForm,attack)
+ galleryAnimation=practicePose($('galleryPose'),type)
 }
 function drawGallery(time){
  if(!$('gallery').open||!motion)return;
@@ -1047,7 +987,7 @@ function drawGallery(time){
    moveFrame(galleryCanvas,type,ms,true);
    galleryCanvas.restore()
   }
- }else if(time>=nextGalleryGesture)galleryAction(false);
+ }else if(time>=nextGalleryAttack&&!document.hidden)galleryAction();
  galleryFrame=requestAnimationFrame(drawGallery)
 }
 function selectGalleryForm(index){
@@ -1074,7 +1014,7 @@ function selectGalleryForm(index){
  $('galleryMotion').hidden=motion;
  for(const button of document.querySelectorAll('.galleryActions button'))button.disabled=!motion;
  if(motion){
-  nextGalleryGesture=performance.now()+1300;
+  nextGalleryAttack=performance.now()+5000;
   galleryFrame=requestAnimationFrame(drawGallery)
  }
 }
@@ -1103,8 +1043,7 @@ $('openGallery').onclick=()=>{
 $('prevFamily').onclick=()=>selectGalleryFamily($('familySelect').selectedIndex-1);
 $('nextFamily').onclick=()=>selectGalleryFamily($('familySelect').selectedIndex+1);
 $('familySelect').onchange=()=>selectGalleryFamily($('familySelect').selectedIndex);
-$('galleryGesture').onclick=()=>galleryAction(false);
-$('galleryAttack').onclick=()=>galleryAction(true);
+$('galleryAttack').onclick=galleryAction;
 $('galleryEvolve').onclick=()=>{
  const from=Math.min(galleryForm,1);
  showEvolution(from,from+1,true,$('familySelect').selectedIndex)
