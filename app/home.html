@@ -15,6 +15,13 @@
 <small id="hint"></small><small id="accessNotice"></small><div role="alert" id="authMsg" aria-live="polite"></div><button type="button" class="primary" id="enter"></button><button type="button" id="backSignup" hidden>Editar datos</button><button type="button" id="swap"></button><button type="button" id="presidentSetup" hidden>Activar administrador</button><button type="button" hidden id="ownerSetup">Activar cuenta de Jadiel</button></form></section>
 <main id="app" hidden><button id="focusBar" hidden aria-haspopup="dialog" aria-controls="clock"><span id="focusState"></span> <span id="focusTime"></span></button><div class="sessionLine"><b id="who"></b><span id="syncError"></span>
 <button id="taskLogButton" hidden aria-haspopup="dialog">Task history</button><button id="accessBell" hidden aria-haspopup="dialog">Entradas</button><button id="logout">Sign out</button></div><header><h1 class="brand"><img src="/weldex.svg" alt="Weldex" width="156" height="36"></h1><time id="localClock" title="Local time"><span id="skyIcon" aria-hidden="true">◷</span><span id="localTime"></span></time><nav><button onclick="$('dex').showModal()">◉ Pokédex</button><button onclick="$('clock').showModal()">◷ Focus</button><button onclick="$('badges').showModal()">★ Badges</button><button onclick="$('settings').showModal()">⚙ Settings</button></nav></header>
+<dialog id="weekRanks" aria-labelledby="weekTitle">
+<button class="close" aria-label="Close" onclick="this.parentElement.close()">×</button>
+<h2 id="weekTitle">Weekly ranking</h2><p id="weekRange"></p>
+<strong id="weekMine"></strong><p id="weekStatus" role="status"></p>
+<ol id="weekList"></ol>
+<small id="weekRules">Class assignments and completed bosses only. Ties share a rank. Resets Monday at midnight (Dominican time).</small>
+</dialog>
 <dialog id="taskLog" aria-labelledby="logTitle"><button class="close" aria-label="Close" onclick="this.parentElement.close()">×</button>
 <h2 id="logTitle">Task history</h2><div id="logItems"></div><p id="logNotice" role="status"></p><button id="logMore" hidden>Load more</button></dialog>
 <dialog id="accessDialog" aria-labelledby="accessTitle"><button class="close" aria-label="Close" onclick="this.parentElement.close()">×</button>
@@ -27,7 +34,7 @@
 <div class="ownerTools"><small>Pick a difficulty for your next task</small><div id="guide"></div>
 <div class="actions"><button hidden onclick="$('camera').showModal()">▣ Photo quest</button><button onclick="$('manual').showModal()">＋ Add task</button><button onclick="$('battle').showModal()">⚔ Boss Battle</button></div></div>
 
-<div class="classStrip"><button id="openClass">▤ Class board</button><strong id="boardSummary"></strong></div>
+<div class="classStrip"><button id="openClass">▤ Class board</button><button id="openRanking" aria-haspopup="dialog">🏆 Ranking</button><strong id="boardSummary"></strong></div>
 <dialog id="classRoom"><button class="close" aria-label="Close" onclick="this.parentElement.close()">×</button><h2>Class board</h2>
 <b id="boardScore"></b> <button id="reloadBoard">Refresh</button>
 <p>Check a task to earn class XP. Uncheck to undo.</p>

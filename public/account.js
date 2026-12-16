@@ -63,7 +63,7 @@ function authLabels(){
  el('nick').readOnly=owner||generated;
  el('pass').parentElement.hidden=generated;
  el('accessNotice').hidden=owner||president;
- el('accessNotice').textContent=ui('Usa un alias. Al registrarte o iniciar sesión, Jadiel y Josias verán tu usuario y la hora de entrada durante un máximo de 7 días.','Use a nickname. When you sign up or sign in, Jadiel and Josias can see your username and entry time for up to 7 days.');
+ el('accessNotice').textContent=ui('Usa un alias. Los usuarios verán tu alias y XP en el ranking semanal cuando sumes puntos. Al registrarte o iniciar sesión, Jadiel y Josias verán tu usuario y la hora de entrada durante un máximo de 7 días.','Use a nickname. Users will see your nickname and weekly XP when you score points. When you sign up or sign in, Jadiel and Josias can see your username and entry time for up to 7 days.');
  if(signup){
   el('hint').textContent=ui('Elige un usuario de 3 a 24 caracteres sin espacios y una contraseña de 8 o más. El código se genera aquí mismo.','Choose a username of 3–24 characters without spaces and a password of at least 8 characters. Your code appears here.');
   el('enter').textContent=ui('Generar mi código','Generate my code');

@@ -298,3 +298,16 @@ nav,.actions{flex-wrap:wrap}#settings label{margin-top:20px}html[lang=es] .actio
 #logItems small{opacity:.82}
 #logItems p{border-top:1px solid #8795ac55;margin:9px 0 0;padding-top:8px;white-space:pre-wrap}
 #logItems span+span{font-weight:600}
+#weekRanks{max-height:86vh;width:min(94%,500px)}
+#weekTitle{margin:0 35px 0 0}
+#weekRange{margin:4px 0 14px}
+#weekMine:not(:empty){display:block;background:#163446;color:#95ffe0;padding:10px 14px;border-radius:10px;font-variant-numeric:tabular-nums}
+#weekList{list-style:none;padding:0}
+#weekList li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 8px;border-bottom:1px solid #8195ac55}
+#weekList span{min-width:30px;text-align:center;font-size:18px}
+#weekList strong{overflow-wrap:anywhere}
+#weekList b{font:bold 15px monospace;white-space:nowrap}
+#weekList .myRank{background:#30b9a327;box-shadow:inset 3px 0 #30b9a3;border-radius:8px}
+#weekStatus:empty{display:none}
+#weekRules{display:block;line-height:1.5}
+@media(max-width:520px){.classStrip{gap:8px}.classStrip button{flex:1 1 115px;padding:10px 6px;font-size:14px}.classStrip strong{flex-basis:100%}}

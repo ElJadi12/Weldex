@@ -162,6 +162,29 @@ export async function handle(request,db,env){
  return fail('invalid')
  }
  if(request.headers.get('x-account')!==uid)return fail('expired',401);
+ if(op==='ranking'){
+  // Monday midnight, Dominican time. Only aggregate classroom XP leaves the server.
+  const today=Date.parse(asDay(now)+'T00:00:00-04:00');
+  const start=today-((new Date(today).getUTCDay()+6)%7)*86400000;
+  const scores=await rows(`WITH earned AS (
+   SELECT c.account_id,CASE a.rank WHEN 'Easy' THEN ? WHEN 'Medium' THEN ? WHEN 'Hard' THEN ? ELSE 0 END AS points
+   FROM completions c JOIN assignments a ON a.id=c.task_id
+   WHERE a.steps IS NULL AND c.day>=? AND c.day<?
+   UNION ALL
+   SELECT b.account_id,? FROM boss_steps b JOIN assignments a ON a.id=b.task_id
+   WHERE a.steps IS NOT NULL GROUP BY b.account_id,b.task_id
+   HAVING count(*)=json_array_length(a.steps) AND max(b.stamp)>=? AND max(b.stamp)<?
+  ) SELECT a.name AS nick,sum(e.points) AS points,a.id=? AS self
+   FROM earned e JOIN accounts a ON a.id=e.account_id GROUP BY a.id
+   ORDER BY points DESC,a.name COLLATE NOCASE`,
+   xp.Easy,xp.Medium,xp.Hard,asDay(start),asDay(start+WEEK),BOSS_XP,start,start+WEEK,uid);
+  let rank=0;
+  const entries=scores.map(({nick,points,self},i)=>{
+   if(!i||points!==scores[i-1].points)rank=i+1;
+   return {nick,points,rank,self:!!self}
+  });
+  return reply({start,entries})
+ }
  if(op==='history'){
   if(!admin)return fail('denied',403);
   const cursor=data.before??Number.MAX_SAFE_INTEGER;

@@ -10,6 +10,10 @@ Object.assign(spanish,{
 });
 Object.assign(spanish,{'Duration in minutes':'Duración en minutos','Ⅱ Paused':'Ⅱ En pausa','Resume':'Reanudar'});
 Object.assign(spanish,{'Task history':'Historial de tareas','Load more':'Ver más'});
+Object.assign(spanish,{
+ 'Weekly ranking':'Ranking semanal',
+ 'Class assignments and completed bosses only. Ties share a rank. Resets Monday at midnight (Dominican time).':'Solo cuentan las tareas del curso y los jefes completados. Los empates comparten puesto. Reinicia el lunes a medianoche (hora dominicana).'
+});
 let language='en';
 try{if(profileStore.getItem('sq-language')==='es')language='es'}catch{}
 function tr(key){return language==='es'&&Object.hasOwn(spanish,key)?spanish[key]:key}
@@ -1152,4 +1156,41 @@ if(account.admin && !demoMode){
  $('taskLogButton').hidden=false;
  $('taskLogButton').onclick=()=>{cursor=undefined;list.replaceChildren();dialog.showModal();loadHistory()};
  more.onclick=loadHistory
+}
+
+// Fetch only while the ranking is open, independently of the task editor.
+{
+ const modal=$('weekRanks'),list=$('weekList'),status=$('weekStatus'),t=langPair;
+ let poll,request=0;
+ async function refreshRanking(){
+  if(!modal.open||document.hidden)return;
+  const ticket=++request;
+  try{
+   const {start,entries}=await api({op:'ranking'});
+   if(!modal.open||ticket!==request)return;
+   const fmt=new Intl.DateTimeFormat(language==='es'?'es-DO':'en-US',{day:'numeric',month:'short',timeZone:'America/Santo_Domingo'});
+   $('weekRange').textContent=fmt.format(start)+' – '+fmt.format(start+6*86400000);
+   const mine=entries.find(e=>e.self);
+   $('weekMine').textContent=mine?t('Your rank','Tu puesto')+' · #'+mine.rank+' · '+mine.points+' XP':t('You have 0 XP this week','Tienes 0 XP esta semana');
+   status.textContent=entries.length?'':t('Complete an assignment or a boss to open the ranking.','Completa una tarea o derrota a un jefe para inaugurar el ranking.');
+   list.replaceChildren();
+   for(const e of entries){
+    const row=node('li','',list);
+    if(e.self)row.className='myRank';
+    node('span',['','🥇','🥈','🥉'][e.rank]||'#'+e.rank,row);
+    node('strong',e.nick+(e.self?t(' (you)',' (tú)'):''),row);
+    node('b',e.points+' XP',row)
+   }
+  }catch{
+   if(ticket===request)status.textContent=t('Could not update. Retrying shortly.','No se pudo actualizar. Reintentando en breve.')
+  }
+ }
+ $('openRanking').onclick=()=>{
+  list.replaceChildren();$('weekMine').textContent=$('weekRange').textContent='';
+  status.textContent=t('Loading…','Cargando…');
+  modal.showModal();refreshRanking();
+  clearInterval(poll);poll=setInterval(refreshRanking,20000)
+ };
+ modal.addEventListener('close',()=>{clearInterval(poll);request++});
+ document.addEventListener('visibilitychange',refreshRanking)
 }

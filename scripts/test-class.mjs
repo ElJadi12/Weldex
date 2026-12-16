@@ -14,7 +14,7 @@ const presidentCode=randomUUID().toUpperCase();
 const env={PRESIDENT_DIGEST:digest(presidentCode),OWNER_DIGEST:digest(adminCode),INVITE_DIGEST:digest(studentCode)};
 const jadiel={},friend={},other={};
 async function req(who,op,args={},status=200){
- const path=['history','arrivals','setPresident','read','add','edit','remove','check'].includes(op)?'board':'auth';
+ const path=['ranking','history','arrivals','setPresident','read','add','edit','remove','check'].includes(op)?'board':'auth';
  const r=await handle(new Request('https://test.local/'+path,{method:'POST',headers:{'content-type':'application/json','x-account':who.id||'','x-sq-session':who.session||''},body:JSON.stringify({op,...args})}),db,env);
  const res=await r.json();assert.equal(r.status,status,op+' '+res.error);
  if(res.session)who.session=res.session;if(op==='me')who.id=res.id;
@@ -104,6 +104,7 @@ for(const step of [0,1,2])assert.equal((await req(jadiel,'check',{...hit,step}))
 assert.equal((await req(jadiel,'check',{...hit,step:2})).hit,false);
 const ownBoard=await req(jadiel,'read');
 assert.equal(ownBoard.me.points,350);
+assert.equal((await req(other,'ranking')).entries[0].points,350);
 assert.deepEqual(ownBoard.me.steps[boss],[0,1,2]);
 assert.equal(ownBoard.members.length,2);
 assert(ownBoard.members.every(m=>!m.marks[boss]));
@@ -111,6 +112,7 @@ assert.equal((await req(friend,'read')).me.steps[boss],undefined);
 await req(jadiel,'check',{...hit,step:1,checked:false});
 assert.equal((await req(jadiel,'read')).me.points,0);
 assert.deepEqual((await req(jadiel,'read')).me.steps[boss],[0,2]);
+assert.deepEqual((await req(friend,'ranking')).entries,[]);
 console.log('OK · publisher checklist, independent hits, 350 XP, duplicate and undo');
 await req(friend,'check',hit,400);await req(friend,'check',{...hit,step:3},400);
 await req(friend,'check',{...hit,step:0});
@@ -131,6 +133,21 @@ await req(jadiel,'save',{account:jadiel.id,field:'studyquest-v1',value:JSON.stri
 const {createdId:normal}=await req(jadiel,'add',task);
 await req(jadiel,'check',{id:normal,version:1,checked:true},403);
 await req(friend,'check',{id:normal,version:1,checked:true});
+const week=await req(friend,'ranking');
+assert.deepEqual(week.entries,[{nick:'Tester',self:true,points:400,rank:1}]);
+assert.equal(new Date(week.start).getUTCDay(),1);
+assert.equal(new Date(week.start).getUTCHours(),4);
+const realNow=Date.now;
+try{
+ Date.now=()=>week.start+7*86400000;
+ assert.deepEqual((await req(other,'ranking')).entries,[]);
+}finally{Date.now=realNow}
+await req(jadiel,'check',{...hit,step:1});
+await req(friend,'check',{id:normal,version:1,checked:false});
+assert.deepEqual((await req(other,'ranking')).entries.map(e=>e.rank),[1,1]);
+await req(jadiel,'check',{...hit,step:1,checked:false});
+await req(friend,'check',{id:normal,version:1,checked:true});
+console.log('OK · weekly ranking, ties, reset and undo');
 assert.equal((await req(friend,'me')).profile['sq-earned-xp'],'0');
 sql.exec("DELETE FROM progress WHERE field='sq-earned-xp'");
 assert.equal((await req(jadiel,'me')).profile['sq-earned-xp'],'40');
