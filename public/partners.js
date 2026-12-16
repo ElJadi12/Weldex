@@ -299,6 +299,27 @@ function turnParts(source,out,parts,beat){
  }
 }
 
+// Two short steps, then a pause with both feet planted.
+function rowletSteps(tick){
+ const phase=tick%28,heights=[0,1,2,3,3,2,1,0];
+ return [heights[phase]||0,heights[phase-9]||0]
+}
+function rowletPose(source,out,tick){
+ const lift=rowletSteps(tick),lean=Math.sign(lift[0]-lift[1]);
+ out.fill(0);
+ for(let y=0;y<96;y++)for(let x=0;x<96;x++){
+  const pixel=source[y*96+x];
+  if(!(pixel>>>24))continue;
+  const foot=x>=32&&x<=44&&y>=56?0:x>=47&&x<=56&&y>=57?1:-1;
+  if(foot<0)out[(y+2)*96+x+lean]=pixel;
+  else{
+   const step=lift[foot];
+   const dx=step>1?(foot===0?-2:2):0;
+   out[(y+2+(1-foot)-step)*96+x+dx]=pixel
+  }
+ }
+}
+
 function articulatedSprite(source,name,type,form){
  const boss=name==='Giratina';
  const sprite=dragonLayer();
@@ -325,6 +346,11 @@ function articulatedSprite(source,name,type,form){
   if(previous===tick)return;
   previous=tick;
   if(!active){brush.putImageData(original,0,0);return}
+  if(name==='Rowlet'){
+   rowletPose(pixels,output,tick);
+   brush.putImageData(frame,0,0);
+   return
+  }
   if(name==='Conkeldurr'){
    pillarPose(pixels,output,tick);
    brush.putImageData(frame,0,0);
@@ -338,8 +364,6 @@ function articulatedSprite(source,name,type,form){
   if(cycle[0]==='guard')y=-Math.round(up);
   if(cycle[0]==='sleep')y=-Math.round(up);
   switch(name){
-   case 'Rowlet': // curious pause, then a pair of little hops
-    x=Math.round(2*sway);y=-Math.round((sway>0?5:2)*sway*sway);break;
    case 'Dartrix':x=Math.round(2*up);y=-Math.round(2*Math.max(0,sway));break;
    case 'Decidueye':x=-Math.round(3*up**3);y=Math.round(up**3);break;
    case 'Pidgeotto':y=Math.max(y,-1);break;
@@ -460,23 +484,27 @@ function owlBack(form){
    for(let j=0;j<=n;j++)dot(Math.round(x+(a-x)*j/n),Math.round(y+(b-y)*j/n),1,1,ink)
   })
  }
- function feet(y,space){
-  for(const x of [46-space,46+space]){
+ function feet(y,space,lifts=[0,0]){
+  for(const [side,x] of [46-space,46+space].entries()){
+   c.save();
+   c.translate((side?1:-1)*lifts[side],-lifts[side]);
    disc(x,y-2,3,5,orange);disc(x+2,y,6,2,orange);
-   dot(x+1,y-1,4,1,gold);dot(x+3,y,1,2,ink)
+   dot(x+1,y-1,4,1,gold);dot(x+3,y,1,2,ink);c.restore()
   }
  }
  let last;
  art.pose=(ms,active=true,charge=false)=>{
-  const f=active?Math.floor(ms/90):-1;
+  const f=active?Math.floor(ms/(form===0?80:90)):-1;
   if(f===last)return;
   last=f;c.clearRect(0,0,96,96);
   const wave=active?Math.sin(f*2*Math.PI/[22,28,34][form]):0;
   const beat=Math.round(wave*(charge?5:3));
   c.save();
   if(form===0){
-   c.translate(0,-Math.round(5*Math.max(0,wave)**2));
-   feet(75,9);disc(47,50,24,24,shade);oval(48,47,22,20,tan);
+   const steps=active?rowletSteps(Math.floor(ms/80)):[0,0];
+   feet(75,9,steps);
+   c.translate(Math.sign(steps[0]-steps[1]),0);
+   disc(47,50,24,24,shade);oval(48,47,22,20,tan);
    oval(50,42,18,14,gold);oval(45,44,18,15,tan);
    poly(orange,69,43,74,46,69,48);
    poly(leaf,35,65,53,64,48,76,43,73,38,76);
