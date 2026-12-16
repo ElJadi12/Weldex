@@ -302,3 +302,14 @@ nav,.actions{flex-wrap:wrap}#settings label{margin-top:20px}html[lang=es] .actio
 #weekStatus:empty{display:none}
 #weekRules{display:block;line-height:1.5}
 @media(max-width:520px){.classStrip{gap:8px}.classStrip button{flex:1 1 115px;padding:10px 6px;font-size:14px}.classStrip strong{flex-basis:100%}}
+
+/* Native GIFs face left at home and right in battle. Keep the feet aligned. */
+.nativeLoop{display:block;aspect-ratio:1;position:relative;--extent:94%}
+.nativeLoop.stage0{--extent:70%}
+.nativeLoop.stage1{--extent:83%}
+.nativeLoop>img,.nativeLoop>canvas{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:var(--extent);height:var(--extent);image-rendering:pixelated;object-fit:contain;object-position:center bottom}
+#scene:not(.cheer,.victory) #pet .nativeLoop{animation:none}
+.duelAlly .nativeLoop{transform:none}
+.duelAlly .nativeLoop.reflected{transform:scaleX(-1)}
+#galleryPose .nativeLoop{height:100%;width:100%;bottom:5%}
+.duelAlly .owlBack{transform:none;image-rendering:pixelated}

@@ -1057,8 +1057,9 @@ function selectGalleryForm(index){
  const row=roster[selected];
  const art=movingPartner(selected,index);
  const pose=$('galleryPose');
- pose.classList.toggle('fitted',selected!==0);
- if(selected!==0){
+ const fitCanvas=art.tagName==='CANVAS'&&selected!==0;
+ pose.classList.toggle('fitted',fitCanvas);
+ if(fitCanvas){
   const fit=()=>positionFighter(art,row.names[index],index);
   if(art.tagName==='IMG')art.decode().then(fit).catch(()=>{});
   else art.addEventListener('sprite-ready',fit,{once:true})

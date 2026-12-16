@@ -110,10 +110,34 @@ function idleMotion(cycle,tick){
  }
 }
 
-function movingPartner(line,form){
- if(line===0)return dragonSprite(form);
- const row=roster[line],name=row.names[form];
- return articulatedSprite(partner(line,form),name,row.type,form)
+// Use the browser GIF decoder so each uploaded frame keeps its own duration.
+// Canvas drawImage on an animated image captures the first frame for reduced motion.
+function movingPartner(line,form,back=false){
+ const row=roster[line],name=row.names[form],number=row.numbers[form];
+ if(row.type==='Grass'&&back)return owlBack(form);
+ if(row.type==='Grass')return articulatedSprite(partner(line,form),name,row.type,form);
+ const rear=back;
+ const box=document.createElement('span'),gif=new Image(),still=document.createElement('canvas');
+ box.className='sprite nativeLoop stage'+form;
+ box.setAttribute('role','img');box.setAttribute('aria-label',name);
+ gif.alt='';
+ box.append(gif,still);
+ box.pose=(_,active)=>{
+  if(gif.hidden===!active&&still.hidden===active)return;
+  gif.hidden=!active;still.hidden=active
+ };
+ box.pose(0,!document.documentElement.classList.contains('still'));
+ gif.onload=()=>{
+  still.width=gif.naturalWidth;still.height=gif.naturalHeight;
+  still.getContext('2d').drawImage(gif,0,0)
+ };
+ gif.onerror=()=>{
+  gif.onerror=null;
+  if(rear)box.classList.add('reflected');
+  gif.src=row.src[form]
+ };
+ gif.src='/sprites/'+number+(rear?'-back':'')+'.gif';
+ return box
 }
 
 function giratinaSprite(){
@@ -336,4 +360,113 @@ function giratinaAura(ctx,phase,offsets,critical){
  const [dx,dy]=offsets[2];
  ctx.fillRect(Math.round(41+dx),Math.round(24+dy),3,1);
  ctx.restore()
+}
+
+// Rear battle poses based on the supplied owl family. Each feather is
+// drawn on the same integer grid as the other 96px fighters.
+function owlBack(form){
+ const art=dragonLayer(),c=art.getContext('2d');
+ art.className='sprite owlBack';
+ art.setAttribute('role','img');art.setAttribute('aria-label',roster[3].names[form]);
+ const ink='#322536',tan='#e1af7c',gold='#ffda9d',shade='#ab704e',cream='#fffae7',white='#f6f7e8',gray='#a3b8b6',green='#75bc55',lime='#b5df71',leaf='#258459',teal='#105849',brown='#674437',orange='#e88232';
+ const dot=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+ function oval(x,y,w,h,col){
+  for(let i=-h;i<=h;i++){
+   const r=Math.round(w*Math.sqrt(1-i*i/(h*h+.4)));
+   dot(x-r,y+i,2*r+1,1,col)
+  }
+ }
+ function disc(x,y,w,h,col){oval(x,y,w,h,ink);oval(x,y,w-1,h-1,col)}
+ function poly(col,...p){
+  const pts=[];for(let i=0;i<p.length;i+=2)pts.push([p[i],p[i+1]]);
+  const ys=pts.map(v=>v[1]);
+  for(let y=Math.min(...ys);y<=Math.max(...ys);y++){
+   const xs=[];
+   pts.forEach(([x0,y0],i)=>{
+    const [x1,y1]=pts[(i+1)%pts.length];
+    if((y0<=y&&y1>y)||(y1<=y&&y0>y))xs.push(Math.round(x0+(x1-x0)*(y-y0)/(y1-y0)))
+   });
+   xs.sort((a,b)=>a-b);
+   for(let j=0;j+1<xs.length;j+=2)dot(xs[j],y,xs[j+1]-xs[j]+1,1,col)
+  }
+  pts.forEach(([x,y],i)=>{
+   const [a,b]=pts[(i+1)%pts.length],n=Math.max(1,Math.abs(x-a),Math.abs(y-b));
+   for(let j=0;j<=n;j++)dot(Math.round(x+(a-x)*j/n),Math.round(y+(b-y)*j/n),1,1,ink)
+  })
+ }
+ function feet(y,space){
+  for(const x of [46-space,46+space]){
+   disc(x,y-2,3,5,orange);disc(x+2,y,6,2,orange);
+   dot(x+1,y-1,4,1,gold);dot(x+3,y,1,2,ink)
+  }
+ }
+ let last;
+ art.pose=(ms,active=true,charge=false)=>{
+  const f=active?Math.floor(ms/90):-1;
+  if(f===last)return;
+  last=f;c.clearRect(0,0,96,96);
+  const wave=active?Math.sin(f*2*Math.PI/[22,28,34][form]):0;
+  const beat=Math.round(wave*(charge?5:3));
+  c.save();
+  if(form===0){
+   c.translate(0,-Math.round(5*Math.max(0,wave)**2));
+   feet(75,9);disc(47,50,24,24,shade);oval(48,47,22,20,tan);
+   oval(50,42,18,14,gold);oval(45,44,18,15,tan);
+   poly(orange,69,43,74,46,69,48);
+   poly(leaf,35,65,53,64,48,76,43,73,38,76);
+   poly(green,38,65,49,65,43,72);
+   for(const side of [-1,1]){
+    c.save();c.translate(47,0);c.scale(side,1);
+    poly(shade,9,48,19,45,24+beat,54,21+beat,64,16,69,15,65,11,66,8,61);
+    oval(15,54,5,6,tan);dot(14,50,4,2,gold);c.restore()
+   }
+   dot(35,36,5,2,gold);dot(41,34,4,2,gold)
+  }else if(form===1){
+   feet(82,12);
+   poly(leaf,32,65,54,64,47,82,42,77,35,81);
+   disc(46,55,20,23,gray);oval(47,54,18,20,white);
+   const h=40+beat*2;
+   poly(white,57,45,73,h,89,h-10,85,h,91,h-2,85,h+6,90,h+6,80,h+13,82,h+15,63,61);
+   poly(gray,59,51,73,h+5,83,h+3,73,h+11,64,59);
+   poly(green,59,47,70,h+4,71,h+12,64,60,57,56);
+   poly(brown,25,38,40,30,62,37,65,50,54,68,48,63,40,70,28,60);
+   poly(white,27,42,37,49,35,68,30,74,28,70,25,72,21,57);
+   poly(gray,25,59,30,64,28,69);
+   c.translate(beat,0);disc(47,34,19,16,brown);
+   oval(47,30,16,11,'#895c42');
+   poly(orange,65,33,70,36,65,38);
+   poly(leaf,28,34,28,23,36,14,50,12,60,17,67,15,63,24,50,30,40,28,35,38);
+   poly(green,29,29,34,19,45,14,57,17,62,16,54,23,40,24,34,32);
+   dot(39,17,7,2,lime)
+  }else{
+   feet(89,11);
+   poly(cream,33,47,62,42,60,74,55,86,49,79,42,88,32,70);
+   poly(teal,28,56,55,58,45,84,39,80,33,88,27,85);
+   poly(leaf,36,64,45,63,34,81);
+   for(const side of [1,-1]){
+    c.save();c.translate(46,0);c.scale(side,1);
+    for(let n=4;n>=0;n--){
+     const x=n*6+1,y=79-n*2+Math.round(beat*n/5);
+     poly(n%2?shade:tan,x-6,41,x+5,36,x+13,y-4,x+9,y+2,x+4,y,x-2,y-10);
+     dot(x+4,y-13,2,6,brown)
+    }
+    poly(tan,-2,38,17,33,28,41,35,60,27,57,24,62,15,58,11,64,0,58);
+    for(const [x,y] of [[8,51],[19,47],[27,53]]){
+     dot(x,y-2,2,6,cream);dot(x-1,y,4,2,cream)
+    }
+    c.restore()
+   }
+   c.translate(beat,0);
+   poly(teal,24,35,28,20,43,12,57,13,70,22,67,36,59,44,46,49,32,43,22,46);
+   poly(leaf,27,33,32,19,45,14,56,16,65,24,57,33,46,42,44,35,35,40);
+   poly(green,32,23,41,19,47,22,39,27);
+   poly(cream,47,16,39,10,39,5,45,7,48,2,53,4,52,12);
+   poly(orange,47,13,54,12,54,22,50,27);
+   poly(teal,58,39,70,37,82,45,70,43,64,47)
+  }
+  c.restore()
+ };
+ art.pose(0,false);
+ queueMicrotask(()=>art.dispatchEvent(new Event('sprite-ready')));
+ return art
 }

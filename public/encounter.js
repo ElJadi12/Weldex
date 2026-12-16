@@ -80,9 +80,9 @@ function setFighter(panel){
  const level=stage(Number($('total').textContent)),r=roster[family];
  const name=r.names[level],move=bossMoves[r.type][language==='es'?1:0];
  if(panel.dataset.name!==name){
-  const art=movingPartner(family,level);
+  const art=movingPartner(family,level,true);
   art.setAttribute('aria-hidden','true');
-  art.addEventListener('sprite-ready',()=>positionFighter(art,name,level),{once:true});
+  if(!art.classList.contains('owlBack'))art.addEventListener('sprite-ready',()=>positionFighter(art,name,level),{once:true});
   panel.querySelector('.duelAlly').replaceChildren(art)
  }
  Object.assign(panel.dataset,{name,move,type:r.type});
