@@ -26,7 +26,15 @@
 <h2 id="logTitle">Task history</h2><div id="logItems"></div><p id="logNotice" role="status"></p><button id="logMore" hidden>Load more</button></dialog>
 <dialog id="accessDialog" aria-labelledby="accessTitle"><button class="close" aria-label="Close" onclick="this.parentElement.close()">×</button>
 <h2 id="accessTitle">Entradas del curso</h2><p id="accessCaption"></p><div id="accessList"></div><small id="accessStatus" role="status"></small><button id="checkAccess">Actualizar</button></dialog>
-<dialog id="settings" aria-labelledby="settingsTitle"><button class="close" aria-label="Close" onclick="this.parentElement.close()">×</button><h2 id="settingsTitle">Settings</h2><label>Language<select id="language"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select></label><h3>Appearance</h3>
+<dialog id="stats" aria-labelledby="statsTitle">
+<button class="close" aria-label="Close" onclick="this.parentElement.close()">×</button>
+<h2 id="statsTitle">Statistics</h2>
+<div id="statsOverview"></div>
+<section class="statsActivity"><div class="statsTop"><h3>Activity</h3><select id="statsPeriod" aria-label="Activity period"><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></div>
+<div id="statsSummary" aria-live="polite"></div><div id="statsChart"></div></section>
+<div id="statsDetails"></div>
+</dialog>
+<dialog id="settings" aria-labelledby="settingsTitle"><button class="close" aria-label="Close" onclick="this.parentElement.close()">×</button><h2 id="settingsTitle">Settings</h2><button id="openStats" aria-haspopup="dialog" aria-controls="stats">Statistics</button><label>Language<select id="language"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select></label><h3>Appearance</h3>
 <div class="themeSwitch"><button id="darkTheme"><span aria-hidden="true">☾</span> Dark</button><button id="lightTheme"><span aria-hidden="true">☀</span> Light</button></div>
 <label class="check"><input type="checkbox" id="motionOn" checked>Partner animations</label><p id="themeStatus" role="status"></p><small>Only your partner’s landscape follows your PC clock. Sunrise at 7 AM · Nightfall at 7 PM.</small></dialog>
 <div class="desktop"><div class="board"><section class="hero" id="scene"><canvas id="ridge" width="320" height="92"></canvas><div class="hud"><b id="level"></b> <span id="trainer"></span><progress id="bar" max="200"></progress><small id="xp"></small></div><canvas id="spark" width="320" height="104" aria-hidden="true"></canvas><button id="pet" aria-label="Play with your partner"></button><span id="say" role="status">Pick a dragon!</span></section>

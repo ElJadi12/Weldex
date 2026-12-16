@@ -15,6 +15,7 @@ Object.assign(spanish,{
  'Weekly ranking':'Ranking semanal',
  'Class assignments and completed bosses only. Ties share a rank. Resets Monday at midnight (Dominican time).':'Solo cuentan las tareas del curso y los jefes completados. Los empates comparten puesto. Reinicia el lunes a medianoche (hora dominicana).'
 });
+Object.assign(spanish,{'Statistics':'Estadísticas','Activity':'Actividad','Activity period':'Periodo de actividad','Last 7 days':'Últimos 7 días','Last 30 days':'Últimos 30 días'});
 let language='en';
 try{if(profileStore.getItem('sq-language')==='es')language='es'}catch{}
 function tr(key){return language==='es'&&Object.hasOwn(spanish,key)?spanish[key]:key}
@@ -229,6 +230,7 @@ function render() {
     row.append(orb(rank),info,complete);if(!q.boss)row.append(del); $('quests').append(row);
   });
   drawBadges(xp);
+  if($('stats').open)drawStats();
 }
 $('form').addEventListener('submit', e => { e.preventDefault(); const name = $('name').value.trim(); if (!name) return; quests.push({created:localDay(),name, xp:Number($('difficulty').value), due:$('due').value, done:false}); save(); e.target.reset(); render(); $("manual").close(); selectDragon(current); });
 // Timer uses a timestamp so switching tabs does not slow the countdown.
@@ -1353,3 +1355,86 @@ if(account.admin && !demoMode){
  modal.addEventListener('close',()=>{clearInterval(poll);request++});
  document.addEventListener('visibilitychange',refreshRanking)
 }
+
+// Derive personal metrics from the same grouped assignments used by achievements.
+function personalStats(items,today,period){
+ const groups=new Map(),subjects=new Map(),days=new Map();
+ for(const q of items){
+  const key=assignment(q);
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(q)
+ }
+ const offset=n=>new Date(Date.parse(today+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
+ const start=offset(1-period),previousStart=offset(1-2*period);
+ let done=0,late=0,dated=0,onTime=0,bosses=0,previous=0,current=0;
+ for(const rows of groups.values()){
+  const q=rows[0],complete=rows.every(task=>task.done);
+  const subject=q.subject?.trim()||null;
+  const summary=subjects.get(subject)||{total:0,done:0};
+  subjects.set(subject,summary);summary.total++;
+  const due=rows.find(task=>task.due)?.due;
+  if(!complete){if(due&&due<today)late++;continue}
+  summary.done++;done++;
+  if(q.boss||q.steps)bosses++;
+  const date=rows.map(task=>task.finished||'').sort().pop();
+  if(!date)continue;
+  if(due){dated++;if(date<=due)onTime++}
+  if(date>=start&&date<=today){
+   days.set(date,(days.get(date)||0)+1);current++
+  }else if(date>=previousStart&&date<start)previous++
+ }
+ const stride=period===30?5:1,chart=[];
+ for(let n=1-period;n<=0;n+=stride){
+  let count=0;
+  for(let j=0;j<stride;j++)count+=days.get(offset(n+j))||0;
+  chart.push({start:offset(n),end:offset(n+stride-1),count})
+ }
+ return {total:groups.size,done,pending:groups.size-done,late,dated,onTime,bosses,subjects,chart,current,previous}
+}
+function drawStats(){
+ const t=langPair,period=Number($('statsPeriod').value);
+ const data=personalStats(quests,localDay(),period);
+ const overview=$('statsOverview'),details=$('statsDetails'),chart=$('statsChart'),summary=$('statsSummary');
+ for(const el of [overview,details,chart,summary])el.replaceChildren();
+ const pct=(n,d)=>d?Math.round(n*100/d)+'%':'—';
+ const total=Number($('total').textContent);
+ function tile(host,label,value,caption){
+  const tile=node('div','',host);tile.className='statTile';
+  node('small',label,tile);node('strong',value,tile);node('small',caption,tile)
+ }
+ tile(overview,t('Completed','Completadas'),data.done+' / '+data.total,data.total?pct(data.done,data.total):t('No tasks yet','Sin tareas todavía'));
+ tile(overview,t('Pending','Pendientes'),data.pending,t('Overdue','Vencidas')+' · '+data.late);
+ tile(overview,t('On time','A tiempo'),pct(data.onTime,data.dated),data.dated?data.onTime+' / '+data.dated+t(' with a deadline',' con fecha'):t('No dated completions','Sin datos con fecha'));
+ tile(overview,t('Total XP','XP total'),total.toLocaleString(language==='es'?'es-DO':'en-US'),tr('Level')+' '+(1+Math.floor(total/200)));
+ const diff=data.current-data.previous;
+ node('b',t('Tasks completed','Tareas completadas')+' · '+data.current,summary);
+ node('small',(diff>0?'+':'')+diff+t(' vs. previous ',' frente a los ')+period+t(' days',' días anteriores'),summary);
+ const max=Math.max(1,...data.chart.map(b=>b.count));
+ const dayName=new Intl.DateTimeFormat(language==='es'?'es-DO':'en-US',{weekday:'short',timeZone:'UTC'});
+ for(const bin of data.chart){
+  const col=node('div','',chart);
+  const label=period===7?dayName.format(new Date(bin.start)).replace('.',''):Number(bin.start.slice(-2))+'–'+Number(bin.end.slice(-2));
+  col.title=bin.start+(period===7?'':' → '+bin.end);
+  node('b',bin.count,col);
+  const track=node('div','',col);track.className='statTrack';
+  node('div','',track).style.height=bin.count/max*100+'%';
+  node('small',label,col)
+ }
+ const fmt=new Intl.DateTimeFormat(language==='es'?'es-DO':'en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+ node('small',fmt.format(new Date(data.chart[0].start))+' – '+fmt.format(new Date(data.chart.at(-1).end))+(period===30?t(' · 5-day groups',' · grupos de 5 días'):''),summary);
+ const extra=node('div','',details);extra.className='statPair';
+ const hours=Math.floor(focusMinutes/60);
+ tile(extra,t('Focus','Concentración'),(hours?hours+' h ':'')+focusMinutes%60+' min',t('Sessions','Sesiones')+' · '+sessions);
+ tile(extra,t('Bosses defeated','Jefes derrotados'),data.bosses,t('Badges','Logros')+' · '+$('badgeMeter').value+' / '+$('badgeMeter').max);
+ node('h3',t('Progress by subject','Avance por materia'),details);
+ if(!data.total)node('p',t('Your subjects will appear when you have tasks.','Cuando tengas tareas, verás tus materias aquí.'),details);
+ for(const [subject,group] of [...data.subjects].sort((a,b)=>b[1].total-a[1].total)){
+  const row=node('div','',details);row.className='statSubject';
+  const name=subject||t('No subject','Sin materia');
+  node('span',name,row);node('b',group.done+' / '+group.total,row);
+  const bar=node('progress','',row);bar.max=group.total;bar.value=group.done;bar.setAttribute('aria-label',name)
+ }
+ node('small',t('Only the chart uses the selected period. Each project counts once. Removed tasks are excluded. On-time means marked complete by the due date.','El periodo solo cambia el gráfico. Cada proyecto cuenta una vez. Se excluyen las tareas retiradas. «A tiempo» cuenta las tareas marcadas como hechas hasta la fecha de entrega inclusive.'),details).className='statsNote'
+}
+$('openStats').onclick=()=>{drawStats();$('stats').showModal();$('stats').scrollTop=0};
+$('statsPeriod').onchange=drawStats;
