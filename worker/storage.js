@@ -15,6 +15,13 @@ function equal(a,b){let diff=a.length^b.length;for(let i=0;i<a.length;i++)diff|=
 const fail=(error,status=400)=>reply({error},status);
 const reply=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'private, no-store'}});
 const WEEK=7*86400000, SIGNUP_TTL=300000;
+const SESSION_TTL=30*86400000;
+const SESSION_COOKIE='__Host-weldex';
+function sessionReply(data,key){
+ const res=reply(data);
+ res.headers.set('Set-Cookie',SESSION_COOKIE+'='+key+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+(key?SESSION_TTL/1000:0));
+ return res
+}
 const BOSS_XP=350;
 const xp={Easy:25,Medium:50,Hard:100};
 const valid=(x,n)=>typeof x==='string'&&x.trim()&&x.length<=n;
@@ -61,13 +68,19 @@ export async function handle(request,db,env){
  const now=Date.now(),stmt=(sql,...params)=>params.length?db.prepare(sql).bind(...params):db.prepare(sql);
  const one=(...args)=>stmt(...args).first(),rows=async(...args)=>(await stmt(...args).all()).results;
  
- const sid=await hash(request.headers.get('X-SQ-Session')||'');
+ const cookie=(request.headers.get('cookie')||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(SESSION_COOKIE+'='));
+ const sessionKey=cookie?.slice(SESSION_COOKIE.length+1)||request.headers.get('X-SQ-Session')||'';
+ const sid=await hash(sessionKey);
  if(path==='/auth'){
  if(op==='status'){
  const pending=!(await one("SELECT id FROM accounts WHERE login='jadiel'"));
- return reply({setup:pending,canClaim:!await one('SELECT slot FROM class_president WHERE slot=1')})
+ return reply({hasSession:!!sessionKey,setup:pending,canClaim:!await one('SELECT slot FROM class_president WHERE slot=1')})
  }
- if(op==='logout'){await stmt('DELETE FROM sessions WHERE id=?',sid).run();return reply({ok:true})}
+ if(op==='logout'){
+  if(account&&await one('SELECT id FROM sessions WHERE id=? AND account_id<>?',sid,account))return fail('expired',401);
+  await stmt('DELETE FROM sessions WHERE id=?',sid).run();
+  return sessionReply({ok:true},'')
+ }
  if(op==='begin'){
  if(typeof name!=='string'||!/^[a-z0-9_]{3,24}$/i.test(name))return fail('invalid');
  const login=name.toLowerCase();
@@ -128,14 +141,14 @@ export async function handle(request,db,env){
  if(!inserted.meta.changes)return fail('taken',409)
  }
  const session=token();
- const writes=[stmt('DELETE FROM auth_limits WHERE id=? OR until<?',bucket,now),stmt('DELETE FROM sessions WHERE expires<=? OR id=?',now,sid),stmt('INSERT INTO sessions(id,account_id,expires) VALUES(?,?,?)',await hash(session),uid,now+WEEK),
+ const writes=[stmt('DELETE FROM auth_limits WHERE id=? OR until<?',bucket,now),stmt('DELETE FROM sessions WHERE expires<=? OR id=?',now,sid),stmt('INSERT INTO sessions(id,account_id,expires) VALUES(?,?,?)',await hash(session),uid,now+SESSION_TTL),
   stmt('DELETE FROM class_arrivals WHERE stamp<?',now-WEEK)];
  if(!owner&&!claim){
   writes.push(stmt("INSERT INTO class_arrivals(account_id,stamp,kind) SELECT ?,?,? WHERE NOT EXISTS (SELECT 1 FROM class_president WHERE account_id=? AND enabled=1)",uid,now,op,uid));
   writes.push(stmt('DELETE FROM class_arrivals WHERE id <= (SELECT id FROM class_arrivals ORDER BY id DESC LIMIT 1 OFFSET 50)'))
  }
  await db.batch(writes);
- return reply({session})
+ return sessionReply({ok:true},session)
  }
  }
  const who=await one('SELECT a.id,a.name,a.login,p.enabled,credit.value AS carried FROM accounts a LEFT JOIN progress credit ON credit.account_id=a.id AND credit.field=\'sq-earned-xp\' JOIN sessions s ON s.account_id=a.id LEFT JOIN class_president p ON p.account_id=a.id AND p.slot=1 WHERE s.id=? AND s.expires>?',sid,now);
@@ -146,7 +159,10 @@ export async function handle(request,db,env){
  if(path==='/auth'){
  if(op==='me'){
  const profile=Object.fromEntries((await rows('SELECT field,value FROM progress WHERE account_id=?',uid)).map(r=>[r.field,r.value]));
- return reply({id:uid,name:who.name,admin,owner,profile})
+ // Renew only on app entry, never from the background board poll.
+ const renewed=await stmt('UPDATE sessions SET expires=? WHERE id=? AND account_id=? AND expires>?',now+SESSION_TTL,sid,uid,now).run();
+ if(!renewed.meta.changes)return fail('expired',401);
+ return sessionReply({id:uid,name:who.name,admin,owner,profile},sessionKey)
  }
  if(op==='save'){
  const allowed=['sq-starter','sq-theme','sq-language','sq-motion','sq-focus-xp','sq-focus-sessions','sq-focus-duration','sq-focus-minutes'];

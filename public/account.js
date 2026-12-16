@@ -2,10 +2,12 @@ landscape(false,'loginScene');
 const el=id=>document.getElementById(id);
 let account,mode='login',pendingSave=Promise.resolve();
 const demoMode=false;
-let appSession='';
-try{appSession=sessionStorage.getItem('sq-session')||''}catch{}
-function rememberSession(t){
- appSession=t;try{if(t)sessionStorage.setItem('sq-session',t);else sessionStorage.removeItem('sq-session')}catch{}
+// Older tabs can upgrade their existing session on the first successful /me.
+let legacySession='';
+try{legacySession=sessionStorage.getItem('sq-session')||''}catch{}
+function clearLegacySession(){
+ legacySession='';
+ try{sessionStorage.removeItem('sq-session')}catch{}
 }
 
 let activateKey='';
@@ -82,10 +84,12 @@ function authLabels(){
 async function authRequest(payload){
  if(demoMode)return demoAuth(payload);
  if(location.protocol==='file:')throw Error('setup');
- const r=await fetch('/auth',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json','X-SQ-Session':appSession},body:JSON.stringify(payload),keepalive:payload.op==='save'&&payload.value.length<10000});
- const data=await r.json();if(!r.ok)throw Error(data.error);
- if(data.session)rememberSession(data.session);
- if(payload.op==='logout')rememberSession('');
+ const headers={'Content-Type':'application/json'};
+ if(legacySession&&['status','me'].includes(payload.op))headers['X-SQ-Session']=legacySession;
+ const r=await fetch('/auth',{method:'POST',credentials:'same-origin',redirect:'error',headers,body:JSON.stringify(payload),keepalive:payload.op==='save'&&payload.value.length<10000});
+ const data=await r.json();
+ if(data.error==='expired'||(r.ok&&['me','logout','login','register','activate','president'].includes(payload.op)))clearLegacySession();
+ if(!r.ok)throw Error(data.error);
  return data
 }
 const profileStore={
@@ -104,6 +108,7 @@ function showAuthError(e){
 }
 async function enterApp(){
  account=await authRequest({op:'me'});
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search);
  account.profile['sq-language']??=el('authLang').value;
  el('who').textContent=account.name+(account.admin?ui(' · Administrador',' · Admin'):'');
  if(demoMode)el('syncError').textContent=ui('Prueba local · Solo este navegador','Local preview · This browser only');
@@ -170,7 +175,7 @@ el('signin').onsubmit=submitAccount;
 el('signin').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')submitAccount(e)};
 el('logout').onclick=async()=>{
  await pendingSave;
- try{await authRequest({op:'logout'});location.reload()}
+ try{await authRequest({op:'logout',account:account.id});location.reload()}
  catch{el('syncError').textContent=ui('Comprueba la conexión para cerrar sesión.','Check your connection to sign out.')}
 };
 async function initGate(){
@@ -179,7 +184,7 @@ async function initGate(){
   const status=await authRequest({op:'status'});needsAdmin=status.setup;canClaim=status.canClaim;
   pickMode(location.hash==='#presidente'&&canClaim?'president':location.hash==='#jadiel'&&needsAdmin?'activate':location.hash==='#registro'?'register':'login');
   if(!needsAdmin&&demoMode)el('nick').value='Jadiel';
-  if(mode==='login'&&appSession)await enterApp()
+  if(mode==='login'&&status.hasSession)await enterApp()
  }catch(e){if(e.message!=='expired')showAuthError(e)}
  finally{el('enter').disabled=el('swap').disabled=false}
 }

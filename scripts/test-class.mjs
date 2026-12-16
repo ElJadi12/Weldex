@@ -15,9 +15,16 @@ const env={PRESIDENT_DIGEST:digest(presidentCode),OWNER_DIGEST:digest(adminCode)
 const jadiel={},friend={},other={};
 async function req(who,op,args={},status=200){
  const path=['ranking','history','arrivals','setPresident','read','add','edit','remove','check'].includes(op)?'board':'auth';
- const r=await handle(new Request('https://test.local/'+path,{method:'POST',headers:{'content-type':'application/json','x-account':who.id||'','x-sq-session':who.session||''},body:JSON.stringify({op,...args})}),db,env);
+ const r=await handle(new Request('https://test.local/'+path,{method:'POST',headers:{'content-type':'application/json','x-account':who.id||'',cookie:who.cookie||'','x-sq-session':who.legacy||''},body:JSON.stringify({op,...args})}),db,env);
  const res=await r.json();assert.equal(r.status,status,op+' '+res.error);
- if(res.session)who.session=res.session;if(op==='me')who.id=res.id;
+ assert.equal(res.session,undefined);
+ const set=r.headers.get('set-cookie');
+ if(set){
+  assert.match(set,/; Path=\/; Secure; HttpOnly; SameSite=Lax; Max-Age=/);
+  assert(set.endsWith(op==='logout'?'Max-Age=0':'Max-Age=2592000'));
+  who.cookie=op==='logout'?'':set.split(';')[0]
+ }
+ if(op==='me'&&r.ok)who.id=res.id;
  return res
 }
 assert((await req(jadiel,'status')).setup);
@@ -204,3 +211,24 @@ assert.equal((await req(newcomer,'arrivals')).events.length,2);
 sql.prepare('UPDATE class_arrivals SET stamp=0').run();
 assert.equal((await req(newcomer,'arrivals')).events.length,0);
 console.log('OK · one-time signup, expiry, login history, admin revocation and privacy');
+
+const savedTime=Date.now,dayMs=86400000,base=savedTime();
+try{
+ const reopened={cookie:tester.cookie};
+ assert((await req(reopened,'status')).hasSession);
+ Date.now=()=>base+29*dayMs;
+ assert.equal((await req(reopened,'me')).name,nick);
+ Date.now=()=>base+40*dayMs;
+ await req(reopened,'read');
+ const previous={cookie:reopened.cookie};
+ await req(reopened,'logout',{account:reopened.id});
+ assert(!reopened.cookie);
+ await req(previous,'me',{},401);
+ const oldTab={legacy:newcomer.cookie.split('=')[1]};
+ Date.now=()=>base+dayMs;
+ assert((await req(oldTab,'me')).admin);
+ assert(oldTab.cookie);
+ Date.now=()=>base+32*dayMs;
+ await req(oldTab,'me',{},401);
+}finally{Date.now=savedTime}
+console.log('OK · reopen, renewal, revocation, migration and expiration');

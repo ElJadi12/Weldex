@@ -733,8 +733,8 @@ function sendForm(host,text,fn){
 }
 async function api(data){
  if(demoMode)return mockBoard(data);
- const r=await fetch('/board',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json','X-Account':account.id,'X-SQ-Session':appSession},body:JSON.stringify(data)});
- const v=await r.json();if(r.status===401){rememberSession('');location.reload()}if(!r.ok)throw Error(v.error);return v
+ const r=await fetch('/board',{method:'POST',credentials:'same-origin',redirect:'error',headers:{'Content-Type':'application/json','X-Account':account.id},body:JSON.stringify(data)});
+ const v=await r.json();if(r.status===401){location.reload()}if(!r.ok)throw Error(v.error);return v
 }
 const pendingHits=new Set();
 function drawSharedBoss(box,q){
