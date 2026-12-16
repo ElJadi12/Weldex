@@ -440,7 +440,9 @@ $('party').replaceChildren();
 families.forEach((line,i)=>{
  const b=document.createElement('button'),name=document.createElement('strong'),type=document.createElement('small');
  name.textContent=line[0];type.textContent=tr(roster[i].type);
- b.append(partner(i,0),name,type);
+ const sprite=movingPartner(i,0);
+ sprite.setAttribute('aria-hidden','true');
+ b.append(sprite,name,type);
  b.onclick=()=>{
  tick();family=i;
  try{profileStore.setItem('sq-starter',line[0])}catch{}
@@ -688,6 +690,7 @@ function changeMotion(on){
  stopPartnerMove();
  motion=on;$('motionOn').checked=on;
  document.documentElement.classList.toggle('still',!on);
+ for(const sprite of document.querySelectorAll('#party .nativeLoop'))sprite.pose(0,on);
  cancelAnimationFrame(frameID);burst=null;
  if(!on){
   $('pet').firstElementChild?.pose?.(0,false);
