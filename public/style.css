@@ -313,3 +313,7 @@ nav,.actions{flex-wrap:wrap}#settings label{margin-top:20px}html[lang=es] .actio
 .duelAlly .nativeLoop.reflected{transform:scaleX(-1)}
 #galleryPose .nativeLoop{height:100%;width:100%;bottom:5%}
 .duelAlly .owlBack{transform:none;image-rendering:pixelated}
+/* Totodile has a 120px square GIF with 41px below the feet.
+   Fit the full jump (rows 18–79) in the same slot as the other starters. */
+.nativeLoop.totodile{--extent:186%;overflow:hidden}
+.nativeLoop.totodile>img,.nativeLoop.totodile>canvas{bottom:-63.5%}

@@ -119,6 +119,7 @@ function movingPartner(line,form,back=false){
  const rear=back;
  const box=document.createElement('span'),gif=new Image(),still=document.createElement('canvas');
  box.className='sprite nativeLoop stage'+form;
+ if(number===158)box.classList.add('totodile');
  box.setAttribute('role','img');box.setAttribute('aria-label',name);
  gif.alt='';
  box.append(gif,still);
