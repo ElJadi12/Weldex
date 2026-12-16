@@ -518,3 +518,13 @@ nav,.actions{flex-wrap:wrap}#settings label{margin-top:20px}html[lang=es] .actio
 .statSubject progress{margin:0}
 .statsNote{display:block;margin-top:18px;line-height:1.5}
 @media(max-width:600px){#statsPeriod{font-size:16px}.statTile{padding:10px}#statsChart small{font-size:10px}}
+
+.subjectPicker{margin:10px 0;padding:0;border:0;min-width:0}
+.subjectPicker legend{padding:0;margin-bottom:8px;font-weight:650}
+.subjectPicker>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.subjectPicker label{position:relative;display:flex;align-items:center;gap:7px;margin:0;min-width:0;min-height:44px;padding:8px;background:#182a3e;border:1px solid #627993;border-radius:9px;font-size:14px;line-height:1.22;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
+.subjectPicker input[type=radio]{margin:0;flex:none;padding:0;width:15px;height:15px;min-height:0;accent-color:#1a6759}
+.subjectPicker label:focus-within{outline:2px solid #88c7ff;outline-offset:1px}
+.lightTheme .subjectPicker label{background:#fffdf6;border-color:#97b2ad}
+.subjectPicker label:has(input:checked),.lightTheme .subjectPicker label:has(input:checked){background:#a3e8ce;color:#12362e;border-color:#3ba785}
+@media(max-width:390px){.subjectPicker label{font-size:13px;padding:6px;gap:5px}}

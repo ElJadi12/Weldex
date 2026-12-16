@@ -37,10 +37,39 @@ if(document.createTreeWalker){
   }
  }
 }
+// School names stay the same in both interface languages.
+const courseSubjects=['Lengua Española','Matemáticas','Ciencias Sociales','Social Studies','Robótica','Science','Literatura','Educación Física','Formación','Francés'];
+function subjectKey(name){
+ return name.trim().replace(/\s+/g,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+}
+function courseName(name){
+ if(!name?.trim())return '';
+ const key=subjectKey(name);
+ return courseSubjects.find(subject=>subjectKey(subject)===key)||name.trim()
+}
+function subjectPicker(host,id,initial=''){
+ const group=node('fieldset','',host);
+ group.className='subjectPicker';group.id=id;
+ node('legend',tr('Subject'),group);
+ const choices=node('div','',group),current=courseName(initial);
+ const options=current&&!courseSubjects.includes(current)?[...courseSubjects,current]:courseSubjects;
+ for(const subject of options){
+  const label=node('label','',choices),radio=node('input','',label);
+  radio.type='radio';radio.name=id;radio.value=subject;radio.required=true;
+  radio.defaultChecked=subject===current;
+  node('span',subject,label)
+ }
+ return group
+}
+function chosenSubject(group){return group.querySelector('input:checked')?.value||''}
+subjectPicker(document.getElementById('manualCourse'),'manualSubject');
+subjectPicker(document.getElementById('bossCourse'),'bossSubject');
+
 function applyLanguage(){
  document.documentElement.lang=language;
  document.title=tr('Weldex · Class missions');
  for(const update of staticStrings)update();
+ for(const label of document.querySelectorAll('.subjectPicker legend'))label.textContent=tr('Subject');
  document.getElementById('language').value=language
 }
 applyLanguage();
@@ -206,7 +235,7 @@ function render() {
     }
     if(q.boss&&quests[i-1]?.batch!==q.batch)drawBoss(q);
     const row = document.createElement('div'); row.className = 'quest' + (q.done ? ' done' : '');
-    const info = document.createElement('div'); const title = document.createElement('strong'); title.textContent = q.name;
+    const info = document.createElement('div'); const title = document.createElement('strong'); title.textContent = !q.classId&&q.subject&&!q.group?q.subject+' · '+q.name:q.name;
     const details = document.createElement('small'); details.textContent = `${q.xp} XP${q.due ? ' · '+tr('Due')+' ' + q.due : ''}`; if(q.perk)details.textContent+=' · '+tr(q.perk.name)+' +'+q.perk.xp+' XP';
     info.append(title,details);
     if(q.group){const meta=document.createElement('small');meta.textContent=q.group.replace(/ · (Easy|Medium|Hard) · ~/g,(_,v)=>' · '+tr(v)+' · ~');info.append(meta)}
@@ -232,7 +261,7 @@ function render() {
   drawBadges(xp);
   if($('stats').open)drawStats();
 }
-$('form').addEventListener('submit', e => { e.preventDefault(); const name = $('name').value.trim(); if (!name) return; quests.push({created:localDay(),name, xp:Number($('difficulty').value), due:$('due').value, done:false}); save(); e.target.reset(); render(); $("manual").close(); selectDragon(current); });
+$('form').addEventListener('submit', e => { e.preventDefault(); const name = $('name').value.trim(),subject=chosenSubject($('manualSubject')); if (!name||!subject) return; quests.push({created:localDay(),subject,name, xp:Number($('difficulty').value), due:$('due').value, done:false}); save(); e.target.reset(); render(); $("manual").close(); selectDragon(current); });
 // Timer uses a timestamp so switching tabs does not slow the countdown.
 const durationField=$('focusDuration');
 let duration=25,started=false,interval=null,end=0;
@@ -957,7 +986,7 @@ function openEditor(box,q){
  box.classList.add('editingCard');box.replaceChildren();
  node('b',t('Editing assignment','Editando tarea'),box);
  const panel=node('div','',box);
- const subject=field(panel,t('Subject','Materia'),'text',48);
+ const subject=subjectPicker(panel,'editSubject',q.subject);
  const label=node('label',t('Assignment','Tarea'),panel);
  const title=node('textarea','',label);title.rows=3;title.maxLength=320;
  const date=field(panel,t('Due date','Fecha de entrega'),'date');
@@ -969,15 +998,15 @@ function openEditor(box,q){
   node('small',t('Progress stays with each step number.','El progreso se conserva según el número de cada paso.'),panel)
  }
  ['Easy','Medium','Hard'].forEach((v,i)=>node('option',tr(v)+' · '+[25,50,100][i]+' XP',rank).value=v);
- subject.value=q.subject;title.value=q.title;date.value=q.due;rank.value=q.rank;
+ title.value=q.title;date.value=q.due;rank.value=q.rank;
  if(!q.steps)node('small',t('Changing difficulty updates class XP for students who checked this task.','Si cambias la dificultad, también cambian los XP de quienes ya la marcaron.'),panel);
  const msg=node('p','',panel);msg.setAttribute('role','status');
  const saveBtn=action(panel,t('Save changes','Guardar cambios'),async()=>{
  if(inputs.some(el=>!el.value.trim())){msg.textContent=t('Complete each step.','Completa cada paso.');return}
- if(!subject.value.trim()||!title.value.trim()||(!date.value&&!q.steps)){msg.textContent=t('Fill in all fields.','Completa la materia, la tarea y la fecha.');return}
+ if(!chosenSubject(subject)||!title.value.trim()||(!date.value&&!q.steps)){msg.textContent=t('Fill in all fields.','Completa la materia, la tarea y la fecha.');return}
  cancel.disabled=true;
  try{
- await api({op:'edit',id:q.id,version:q.version,subject:subject.value.trim(),title:title.value.trim(),due:date.value,rank:rank.value,steps:q.steps?inputs.map(el=>el.value.trim()):undefined});
+ await api({op:'edit',id:q.id,version:q.version,subject:chosenSubject(subject),title:title.value.trim(),due:date.value,rank:rank.value,steps:q.steps?inputs.map(el=>el.value.trim()):undefined});
  if(editTask?.id!==q.id)return;
  stopEdit();await refreshBoard(true);
  const card=Array.from($('boardList').children).find(c=>c.dataset.taskId===q.id);
@@ -1001,7 +1030,7 @@ function makePanel(){
  node('h3',t('Publish to everyone','Publicar para todos'),p);
  node('small',t('Signed-in students can read tasks. No names or personal details.','Los alumnos con cuenta pueden ver las tareas. Evita nombres y datos personales.'),p);
  const f=node('div','',p);f.className='publishFields';
- const subject=field(f,t('Subject','Materia'),'text',48);
+ const subject=subjectPicker(f,'publishSubject');
  const title=node('textarea','',node('label',t('Assignment','Tarea'),f));
  title.rows=3;title.maxLength=320;
  const due=field(f,t('Due date','Fecha de entrega'),'date');
@@ -1011,10 +1040,10 @@ function makePanel(){
  rank.value='Easy';
  const feedback=node('div','',f);feedback.setAttribute('role','status');
  const publish=action(f,t('Publish','Publicar'),async()=>{
- if(!subject.value.trim()){feedback.textContent=t('Enter a subject.','Escribe la materia.');subject.focus();return}
+ if(!chosenSubject(subject)){feedback.textContent=t('Select a subject.','Elige una materia.');subject.querySelector('input').focus();return}
  if(!title.value.trim()){feedback.textContent=t('Enter the assignment.','Escribe la tarea.');title.focus();return}
  if(!due.value){feedback.textContent=t('Choose a due date.','Selecciona una fecha de entrega.');due.focus();return}
- const data={op:'add',subject:subject.value.trim(),title:title.value.trim(),due:due.value,rank:rank.value};
+ const data={op:'add',subject:chosenSubject(subject),title:title.value.trim(),due:due.value,rank:rank.value};
  feedback.textContent=t('Publishing…','Publicando…');
  try{
  const {createdId}=await api(data);
@@ -1358,7 +1387,7 @@ if(account.admin && !demoMode){
 
 // Derive personal metrics from the same grouped assignments used by achievements.
 function personalStats(items,today,period){
- const groups=new Map(),subjects=new Map(),days=new Map();
+ const groups=new Map(),subjects=new Map(courseSubjects.map(name=>[name,{total:0,done:0}])),days=new Map();
  for(const q of items){
   const key=assignment(q);
   if(!groups.has(key))groups.set(key,[]);
@@ -1369,7 +1398,7 @@ function personalStats(items,today,period){
  let done=0,late=0,dated=0,onTime=0,bosses=0,previous=0,current=0;
  for(const rows of groups.values()){
   const q=rows[0],complete=rows.every(task=>task.done);
-  const subject=q.subject?.trim()||null;
+  const subject=courseName(q.subject)||null;
   const summary=subjects.get(subject)||{total:0,done:0};
   subjects.set(subject,summary);summary.total++;
   const due=rows.find(task=>task.due)?.due;
@@ -1427,12 +1456,12 @@ function drawStats(){
  tile(extra,t('Focus','Concentración'),(hours?hours+' h ':'')+focusMinutes%60+' min',t('Sessions','Sesiones')+' · '+sessions);
  tile(extra,t('Bosses defeated','Jefes derrotados'),data.bosses,t('Badges','Logros')+' · '+$('badgeMeter').value+' / '+$('badgeMeter').max);
  node('h3',t('Progress by subject','Avance por materia'),details);
- if(!data.total)node('p',t('Your subjects will appear when you have tasks.','Cuando tengas tareas, verás tus materias aquí.'),details);
- for(const [subject,group] of [...data.subjects].sort((a,b)=>b[1].total-a[1].total)){
+ node('small',t('Completed / total','Completadas / total'),details);
+ for(const [subject,group] of data.subjects){
   const row=node('div','',details);row.className='statSubject';
   const name=subject||t('No subject','Sin materia');
-  node('span',name,row);node('b',group.done+' / '+group.total,row);
-  const bar=node('progress','',row);bar.max=group.total;bar.value=group.done;bar.setAttribute('aria-label',name)
+  node('span',name,row);node('b',group.total?group.done+' / '+group.total:t('No tasks','Sin tareas'),row);
+  const bar=node('progress','',row);bar.max=group.total||1;bar.value=group.done;bar.setAttribute('aria-label',name)
  }
  node('small',t('Only the chart uses the selected period. Each project counts once. Removed tasks are excluded. On-time means marked complete by the due date.','El periodo solo cambia el gráfico. Cada proyecto cuenta una vez. Se excluyen las tareas retiradas. «A tiempo» cuenta las tareas marcadas como hechas hasta la fecha de entrega inclusive.'),details).className='statsNote'
 }

@@ -52,16 +52,16 @@ $('plan').onsubmit=e=>{
  if(!title||names.includes(''))return;
  const group=title+' · '+plan.subject+' · '+rank+' · ~'+plan.minutes+' min total';
  const batch=Date.now().toString();
- splitXP(rank,names.length).forEach((xp,i)=>quests.push({batch,created:localDay(),name:names[i],group,rank,xp,due:$('date').value,done:false}));
+ splitXP(rank,names.length).forEach((xp,i)=>quests.push({batch,subject:plan.subject,created:localDay(),name:names[i],group,rank,xp,due:$('date').value,done:false}));
  save();render();$('plan').reset();$('photo').value='';$('photo').onchange();$('notice').textContent=tr('Missions added. Complete each one to earn XP.');$('camera').close();$('quests').scrollIntoView()
 };
 $('bossForm').onsubmit=async e=>{
  e.preventDefault();
  const button=$('postBoss'),error=$('bossError'),form=e.currentTarget;
  if(button.disabled||!account.owner)return;
- const subject=$('bossSubject').value.trim(),title=$('bossName').value.trim(),steps=$('bossSteps').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+ const subject=chosenSubject($('bossSubject')),title=$('bossName').value.trim(),steps=$('bossSteps').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
  if(!subject||!title||steps.length<2||steps.length>12||steps.some(step=>step.length>320)){
-  error.textContent=langPair('Enter a subject, title and 2–12 steps (320 characters each).','Escribe materia, título y entre 2 y 12 pasos de hasta 320 caracteres cada uno.');return
+  error.textContent=langPair('Select a subject and enter a title and 2–12 steps (320 characters each).','Elige una materia y escribe el título y entre 2 y 12 pasos de hasta 320 caracteres cada uno.');return
  }
  button.disabled=true;error.textContent=langPair('Publishing…','Publicando…');
  try{
