@@ -368,17 +368,17 @@ nav,.actions{flex-wrap:wrap}#settings label{margin-top:20px}html[lang=es] .actio
  #app header nav button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:54px;border:0;box-shadow:none;background:none;color:var(--m-ink);padding:3px 0;font-size:0}
  #app header nav button:active{background:#78cbb526}
  #app header nav button:before{content:'';display:block;width:23px;height:23px;background:var(--m-mint);mask:var(--icon) center/contain no-repeat;-webkit-mask:var(--icon) center/contain no-repeat}
- #app nav button:after{font:650 clamp(10px,2.95vw,13px)/1.2 system-ui}
- #app nav button:nth-child(1):after{content:'Pokédex'}
- #app nav button:nth-child(2):after{content:'Focus'}
- #app nav button:nth-child(3):after{content:'Badges'}
- #app nav button:nth-child(4):after{content:'Settings'}
- html[lang=es] #app nav button:nth-child(3):after{content:'Logros'}
- html[lang=es] #app nav button:nth-child(4):after{content:'Ajustes'}
- #app nav button:nth-child(1){--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22/%3E%3Cpath%20d%3D%22M2%2012h7m6%200h7%22/%3E%3C/svg%3E")}
- #app nav button:nth-child(2){--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2214%22%20r%3D%228%22/%3E%3Cpath%20d%3D%22M9%202h6m-3%200v4m6%202%202-2m-8%208%203-4%22/%3E%3C/svg%3E")}
- #app nav button:nth-child(3){--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%229%22%20r%3D%227%22/%3E%3Cpath%20d%3D%22m7%2014-2%208%207-3%207%203-2-8M12%206v6M9%209h6%22/%3E%3C/svg%3E")}
- #app nav button:nth-child(4){--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M4%206h5m4%200h7M4%2012h10m4%200h2M4%2018h3m4%200h9%22/%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%226%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2212%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2218%22%20r%3D%222%22/%3E%3C/svg%3E")}
+ #app header nav button:after{font:650 clamp(10px,2.95vw,13px)/1.2 system-ui}
+ #app header nav button:nth-child(1):after{content:'Pokédex'}
+ #app header nav button:nth-child(2):after{content:'Focus'}
+ #app header nav button:nth-child(3):after{content:'Badges'}
+ #app header nav button:nth-child(4):after{content:'Settings'}
+ html[lang=es] #app header nav button:nth-child(3):after{content:'Logros'}
+ html[lang=es] #app header nav button:nth-child(4):after{content:'Ajustes'}
+ #app header nav button:nth-child(1){--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22/%3E%3Cpath%20d%3D%22M2%2012h7m6%200h7%22/%3E%3C/svg%3E")}
+ #app header nav button:nth-child(2){--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2214%22%20r%3D%228%22/%3E%3Cpath%20d%3D%22M9%202h6m-3%200v4m6%202%202-2m-8%208%203-4%22/%3E%3C/svg%3E")}
+ #app header nav button:nth-child(3){--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%229%22%20r%3D%227%22/%3E%3Cpath%20d%3D%22m7%2014-2%208%207-3%207%203-2-8M12%206v6M9%209h6%22/%3E%3C/svg%3E")}
+ #app header nav button:nth-child(4){--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M4%206h5m4%200h7M4%2012h10m4%200h2M4%2018h3m4%200h9%22/%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%226%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2212%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2218%22%20r%3D%222%22/%3E%3C/svg%3E")}
  .desktop{grid-template-columns:minmax(0,1fr);gap:14px}
  .board{display:flex;flex-direction:column;gap:13px}
  #scene,.paper,dialog:not(#evolve){border:1px solid var(--m-line);box-shadow:0 3px 0 #06101d40;border-radius:16px}
@@ -778,3 +778,23 @@ html[data-look] #app #stats .statTrack>div{background:linear-gradient(var(--mint
 #app.hub[data-page=tasks] .ownerTools{margin-top:0}
 #app.hub[data-page=more] #logout{background:var(--raised);margin-left:auto;color:var(--ink)}
 @media(max-width:380px){#app.hub .hubMetric{padding:8px 5px}#app.hub .hubHeading{font-size:22px}}
+
+/* Keep the dashboard navigation independent of the legacy phone bar. */
+#app.hub button.hubJump{float:right;padding:4px 6px;color:var(--mint);font-size:13px;min-height:36px}
+#app.hub .hubRail button span{white-space:nowrap}
+#app.hub .hubQuick button{overflow-wrap:normal}
+#app.hub .hubSummary button{font-family:system-ui}
+@media(max-width:600px){
+ #app.hub .hubRail button{font-family:system-ui;box-shadow:none;border-color:transparent}
+ #app.hub .hubQuick button{font-family:system-ui}
+ #app.hub .hubRail{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+ #app.hub #scene .hud{line-height:1.2}
+}
+/* An empty track must be visibly different from earned progress in every palette. */
+#app .statTrack,#app .statSubject progress,#app #week progress,#app #bar{background:color-mix(in srgb,var(--ink) 12%,var(--raised))}
+#app :is(.statSubject,#week,.hud) progress::-moz-progress-bar{border-radius:20px;background:linear-gradient(90deg,var(--glow),var(--mint))}
+.lightTheme #app :is(.statSubject,#week,.hud) progress::-webkit-progress-value{background:linear-gradient(90deg,var(--glow),var(--mint))}
+@media(max-width:960px){
+ #app.hub[data-page=progress] .hubTools button:first-child{grid-column:1/-1;min-height:68px;flex-direction:row}
+ #app.hub .hubRail{gap:2px}
+}

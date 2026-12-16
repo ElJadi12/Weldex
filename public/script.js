@@ -1562,11 +1562,11 @@ $('statsPeriod').onchange=drawStats;
  tool('more','tasks','Class board','Tablón del curso',()=>$('openClass').click());
  tool('more',...extras[3]);tool('more','trophy','Ranking','Ranking',()=>$('openRanking').click());
  tool('more','focus','Focus','Focus',()=>show('clock'));
- const jump=link(log,'tasks','All tasks','Todas las tareas',()=>go('tasks'));
+ const jump=link(log,'tasks','View all','Ver todas',()=>go('tasks'));
  jump.classList.add('hubJump');log.prepend(jump);
  const quick=block('div',board,'hubQuick');board.querySelector('.passiveCard').after(quick);
  link(quick,'tasks','Class board','Tablón del curso',()=>$('openClass').click());
- link(quick,'focus','Start focus','Concentración',()=>show('clock'));
+ link(quick,'focus','Focus','Focus',()=>show('clock'));
  link(quick,...extras[1]);
  function update(){
   const page=root.dataset.page||'home';
