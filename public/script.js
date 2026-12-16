@@ -538,6 +538,33 @@ try{initialTheme=profileStore.getItem('sq-theme')||'dark'}catch{}
 setTheme(initialTheme,false);
 $('darkTheme').onclick=()=>setTheme('dark');
 $('lightTheme').onclick=()=>setTheme('light');
+// A profile's visual style is independent of its light/dark preference.
+const looks=['classic','arcade','aurora','zen'];
+const lookPanel=document.createElement('fieldset');
+lookPanel.id='lookPanel';
+document.querySelector('#settings .themeSwitch').after(lookPanel);
+const lookTitle=node('legend','',lookPanel),lookGrid=node('div','',lookPanel);
+const lookButtons=looks.map(key=>{
+ const button=node('button','',lookGrid);button.type='button';button.dataset.preview=key;
+ node('i','',button).setAttribute('aria-hidden','true');
+ node('span','',button);
+ button.onclick=()=>chooseLook(key,true);
+ return button
+});
+function nameLooks(){
+ lookTitle.textContent=langPair('Visual style','Estilo visual');
+ const names=[langPair('Classic','Clásico'),'Arcade','Aurora','Zen'];
+ lookButtons.forEach((b,i)=>b.lastElementChild.textContent=names[i])
+}
+function chooseLook(key,save){
+ const selected=looks.includes(key)?key:'classic';
+ if(selected==='classic')delete document.documentElement.dataset.look;
+ else document.documentElement.dataset.look=selected;
+ lookButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.preview===selected)));
+ if(save)profileStore.setItem('sq-look',selected)
+}
+nameLooks();
+chooseLook(profileStore.getItem('sq-look'),false);
 let lastSky;
 function syncClock(now=new Date()){
  const hour=now.getHours(), minute=String(now.getMinutes()).padStart(2,'0');
@@ -620,7 +647,7 @@ buildSkills();
 $('language').onchange=()=>{
  language=$('language').value;
  try{profileStore.setItem('sq-language',language)}catch{}
- applyLanguage();setTheme(themeChoice,false);if(state)displayBoard();else refreshBoard(true);buildChoices();selectDragon(current);buildParty();buildSkills();render();
+ applyLanguage();nameLooks();setTheme(themeChoice,false);if(state)displayBoard();else refreshBoard(true);buildChoices();selectDragon(current);buildParty();buildSkills();render();
  showTimer();if(!remaining){$('timer').textContent=tr('Done!');$('focusNote').textContent=tr('Session complete!')}
  if(typeof plan!=='undefined'&&plan&&!$('plan').hidden){updateXP();$('summary').textContent=plan.subject+' · '+tr('About')+' '+plan.minutes+' min'}
  $('notice').textContent='';$('bossError').textContent='';
