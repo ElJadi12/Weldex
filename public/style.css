@@ -373,7 +373,7 @@ nav,.actions{flex-wrap:wrap}#settings label{margin-top:20px}html[lang=es] .actio
  #app nav button:nth-child(2):after{content:'Focus'}
  #app nav button:nth-child(3):after{content:'Badges'}
  #app nav button:nth-child(4):after{content:'Settings'}
- html[lang=es] #app nav button:nth-child(3):after{content:'Insignias'}
+ html[lang=es] #app nav button:nth-child(3):after{content:'Logros'}
  html[lang=es] #app nav button:nth-child(4):after{content:'Ajustes'}
  #app nav button:nth-child(1){--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22/%3E%3Cpath%20d%3D%22M2%2012h7m6%200h7%22/%3E%3C/svg%3E")}
  #app nav button:nth-child(2){--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2214%22%20r%3D%228%22/%3E%3Cpath%20d%3D%22M9%202h6m-3%200v4m6%202%202-2m-8%208%203-4%22/%3E%3C/svg%3E")}
@@ -487,3 +487,8 @@ nav,.actions{flex-wrap:wrap}#settings label{margin-top:20px}html[lang=es] .actio
  #app #classRoom .close{top:0}
  #dex>button:not(.close){width:100%;margin:5px 0}
 }
+
+.medal>b{display:flex;align-items:center;gap:9px;line-height:1.25;overflow-wrap:anywhere}
+.awardIcon{box-sizing:content-box;flex:none;width:32px;height:32px;image-rendering:pixelated;padding:3px;background:#122137;border:1px solid #627d99;border-radius:9px}
+.medal.won .awardIcon{border-color:#f4c772;background:#23334a;box-shadow:0 0 0 2px #f4c77222}
+@media(max-width:600px){.medal>b{flex-wrap:wrap;gap:6px}.awardIcon{width:28px;height:28px}}
