@@ -270,9 +270,11 @@ nav,.actions{flex-wrap:wrap}#settings label{margin-top:20px}html[lang=es] .actio
 
 
 #galleryPose{position:absolute;inset:0;transform-origin:50% 90%}
-#galleryPose.fitted{inset:7% 8% 11%}
-#galleryPose.fitted .sprite{transform-origin:center bottom;object-position:center bottom;scale:-1 1}
-#galleryPose.fitted:not(:has(.sprite[style])) .sprite{scale:1}
+#galleryArena.rearView #galleryPet{left:4%;right:auto}
+#galleryArena.rearView #galleryName{left:auto;right:3%}
+#galleryViews{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-top:10px;background:#15243a;border-radius:12px}
+#galleryViews button{font-size:14px;font-weight:700;min-height:40px;padding:6px;border:0;box-shadow:none;background:transparent;color:#dce6f5}
+#galleryViews button[aria-pressed=true]{background:#a3e1cc;color:#153439}
 #galleryPet{pointer-events:none}
 #galleryArena{aspect-ratio:320/160}
 @media(max-width:390px){.familyNav select{padding-inline:4px;font-size:16px}}

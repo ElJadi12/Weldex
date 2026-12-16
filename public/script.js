@@ -4,6 +4,7 @@ Object.assign(spanish,{'Publish to the whole class. Each student has a separate 
 Object.assign(spanish,{
  'View all evolutions':'Ver todas las evoluciones',
  'Evolution gallery':'Galería de evoluciones',
+ 'Front view':'De frente','Back view':'De espalda',
  'Previous family':'Familia anterior','Next family':'Familia siguiente',
  'Evolution family':'Familia evolutiva','Movement':'Movimiento',
  'Enable partner animations in Settings to see movement.':'Activa las animaciones del compañero en Configuración para ver el movimiento.'
@@ -500,9 +501,9 @@ function animatePartner(time){
  nextHomeAttack=time+attackInterval;
  homeAnimation=practicePose(art,roster[family].type)
 }
-function practicePose(art,type){
+function practicePose(art,type,back=false){
  return art.animate?.([0,80,160,320,480,620,740,820,940,1080,1240].map(ms=>({
-  offset:ms/1240,transform:attackPose(type,ms,true)
+  offset:ms/1240,transform:attackPose(type,ms,!back)
  })),{duration:1240,easing:'linear'})
 }
 function partnerActivity(ctx,time,type){
@@ -1034,7 +1035,7 @@ if(account.admin){
 }
 
 // The gallery owns its selection and animation clock independently of the account.
-let galleryForm=0, galleryAnimation=null, galleryFrame=0;
+let galleryBack=false, galleryForm=0, galleryAnimation=null, galleryFrame=0;
 const galleryCanvas=$('galleryFx').getContext('2d');
 let galleryShot=null, nextGalleryAttack=0;
 
@@ -1052,7 +1053,7 @@ function galleryAction(){
  galleryShot=now;
  nextGalleryAttack=now+attackInterval;
  const type=roster[$('familySelect').selectedIndex].type;
- galleryAnimation=practicePose($('galleryPose'),type)
+ galleryAnimation=practicePose($('galleryPose'),type,galleryBack)
 }
 function drawGallery(time){
  if(!$('gallery').open||!motion)return;
@@ -1066,8 +1067,8 @@ function drawGallery(time){
   else if(ms>=0){
    const type=roster[$('familySelect').selectedIndex].type;
    galleryCanvas.save();
-   galleryCanvas.translate(307,11);
-   galleryCanvas.scale(-1,.84);
+   galleryCanvas.translate(galleryBack?13:307,11);
+   galleryCanvas.scale(galleryBack?1:-1,.84);
    moveFrame(galleryCanvas,type,ms,true);
    galleryCanvas.restore()
   }
@@ -1079,16 +1080,11 @@ function selectGalleryForm(index){
  galleryForm=index;
  const selected=$('familySelect').selectedIndex;
  const row=roster[selected];
- const art=movingPartner(selected,index);
- const pose=$('galleryPose');
- const fitCanvas=art.tagName==='CANVAS'&&selected!==0;
- pose.classList.toggle('fitted',fitCanvas);
- if(fitCanvas){
-  const fit=()=>positionFighter(art,row.names[index],index);
-  if(art.tagName==='IMG')art.decode().then(fit).catch(()=>{});
-  else art.addEventListener('sprite-ready',fit,{once:true})
- }
- pose.replaceChildren(art);
+ const art=movingPartner(selected,index,galleryBack);
+ $('galleryArena').classList.toggle('rearView',galleryBack);
+ $('viewFront').setAttribute('aria-pressed',String(!galleryBack));
+ $('viewBack').setAttribute('aria-pressed',String(galleryBack));
+ $('galleryPose').replaceChildren(art);
  $('galleryName').textContent=row.names[index]+' · '+tr(row.type);
  const move=bossMoves[row.type][language==='es'?1:0];
  $('galleryAttack').textContent='⚡ '+move;
@@ -1117,7 +1113,15 @@ function selectGalleryFamily(index,form=0){
  });
  selectGalleryForm(form)
 }
+function setGalleryView(back){
+ if(galleryBack===back)return;
+ galleryBack=back;
+ selectGalleryForm(galleryForm)
+}
+$('viewFront').onclick=()=>setGalleryView(false);
+$('viewBack').onclick=()=>setGalleryView(true);
 $('openGallery').onclick=()=>{
+ galleryBack=false;
  $('familySelect').replaceChildren();
  for(const row of roster)node('option',row.names[0],$('familySelect'));
  $('gallery').showModal();
