@@ -321,3 +321,169 @@ nav,.actions{flex-wrap:wrap}#settings label{margin-top:20px}html[lang=es] .actio
 .encounter:has(.hpGauge[data-health=low]) .duelEnemy{filter:drop-shadow(0 0 5px #d673ff)}
 #galleryAttack:has(+[hidden]){grid-column:1/-1}
 #party .nativeLoop{width:min(100%,clamp(76px,12vh,104px));height:auto;aspect-ratio:1;--floor:5%;overflow:hidden}
+
+/* Phone layout. All desktop rules above remain unchanged. */
+@media (max-width: 600px), (pointer:coarse) and (max-width: 950px) and (max-height: 500px) {
+ :root{--m-panel:#1b2d43;--m-line:#354c65;--m-mint:#a3e8ce;--m-ink:#f2f6fa;--m-muted:#bfd1e0;--m-foot:calc(78px + env(safe-area-inset-bottom,0px));scroll-padding-block:64px var(--m-foot);-webkit-text-size-adjust:100%}
+ :root.lightTheme{--m-panel:#fffcf2;--m-line:#a0b9b4;--m-mint:#16654f;--m-ink:#193b43;--m-muted:#425f65}
+ body{background-size:16px 16px;font-size:15px}
+ body:has(dialog[open]){overflow:hidden}
+ #app{padding:12px clamp(10px,3.6vw,20px) var(--m-foot);max-width:600px;display:flex;flex-direction:column}
+ button,summary,input,select,textarea{touch-action:manipulation}
+ button{min-height:44px;line-height:1.22;overflow-wrap:anywhere}
+ button:hover{transform:none}
+ button:active{transform:translateY(1px)}
+ input:not([type=checkbox]),select,textarea{font-size:16px;min-height:44px;min-width:0;max-width:100%}
+ input[type=date]{display:block;width:100%;appearance:none}
+ input[type=checkbox]{flex:none}
+ #gate{width:min(94%,440px);margin:clamp(10px,3vh,32px) auto;padding:clamp(14px,4vw,22px);box-shadow:0 6px 0 #0b1422;border:1px solid #435974}
+ #gate .gateTop{flex-wrap:nowrap;gap:8px}
+ #gate .brand img{width:min(43vw,182px);max-width:100%}
+ #gate #authLang{width:auto;max-width:43%;padding:6px;font-size:16px}
+ #gate #intro{font-size:14px;margin:12px 0}
+ #gate h2{margin:0 0 8px}
+ #gate .loginArt{margin:10px 0 14px}
+ #gate #signin{gap:8px;grid-template-columns:minmax(0,1fr)}
+ #gate label{gap:4px;margin:0;font-weight:600}
+ #gate input{padding:10px 12px}
+ #gate small{font-size:13px;line-height:1.4}
+ #authMsg:empty,#syncError:empty{display:none}
+ #gate #enter{min-height:48px}
+ #gate #swap{padding:8px}
+ #app>header{order:-2;margin:0 0 8px;flex-wrap:nowrap}
+ #app .brand img{width:clamp(135px,40vw,178px)}
+ #localClock{padding:6px 9px;gap:6px;font-size:14px;white-space:nowrap}
+ #skyIcon{font-size:17px}
+ #app .sessionLine{order:-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:0;margin:0 0 12px}
+ #who{font-size:13px;color:var(--m-muted)}
+ #logout{grid-column:2;grid-row:1;background:transparent;color:var(--m-muted);border:0;box-shadow:none;padding:0 3px;text-decoration:underline;text-underline-offset:3px}
+ #syncError{grid-column:1/-1}
+ #app .sessionLine button{font-size:13px}
+ #taskLogButton,#accessBell{margin:0;width:100%;min-width:0}
+ .sessionLine:has(#accessBell:not([hidden])){grid-template-columns:1fr 1fr!important}
+ #logout{justify-self:end}
+ #focusBar:not([hidden]){order:-3;margin-bottom:8px}
+ /* The four existing controls stay reachable with one thumb. */
+ #app header nav{position:fixed;inset:auto 0 0;z-index:40;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:5px max(4px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));background:var(--m-panel);border-top:1px solid var(--m-line);box-shadow:0 -5px 24px #07162a33}
+ #app header nav button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:54px;border:0;box-shadow:none;background:none;color:var(--m-ink);padding:3px 0;font-size:0}
+ #app header nav button:active{background:#78cbb526}
+ #app header nav button:before{content:'';display:block;width:23px;height:23px;background:var(--m-mint);mask:var(--icon) center/contain no-repeat;-webkit-mask:var(--icon) center/contain no-repeat}
+ #app nav button:after{font:650 clamp(10px,2.95vw,13px)/1.2 system-ui}
+ #app nav button:nth-child(1):after{content:'Pokédex'}
+ #app nav button:nth-child(2):after{content:'Focus'}
+ #app nav button:nth-child(3):after{content:'Badges'}
+ #app nav button:nth-child(4):after{content:'Settings'}
+ html[lang=es] #app nav button:nth-child(3):after{content:'Insignias'}
+ html[lang=es] #app nav button:nth-child(4):after{content:'Ajustes'}
+ #app nav button:nth-child(1){--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22/%3E%3Cpath%20d%3D%22M2%2012h7m6%200h7%22/%3E%3C/svg%3E")}
+ #app nav button:nth-child(2){--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2214%22%20r%3D%228%22/%3E%3Cpath%20d%3D%22M9%202h6m-3%200v4m6%202%202-2m-8%208%203-4%22/%3E%3C/svg%3E")}
+ #app nav button:nth-child(3){--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%229%22%20r%3D%227%22/%3E%3Cpath%20d%3D%22m7%2014-2%208%207-3%207%203-2-8M12%206v6M9%209h6%22/%3E%3C/svg%3E")}
+ #app nav button:nth-child(4){--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M4%206h5m4%200h7M4%2012h10m4%200h2M4%2018h3m4%200h9%22/%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%226%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2212%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2218%22%20r%3D%222%22/%3E%3C/svg%3E")}
+ .desktop{grid-template-columns:minmax(0,1fr);gap:14px}
+ .board{display:flex;flex-direction:column;gap:13px}
+ #scene,.paper,dialog:not(#evolve){border:1px solid var(--m-line);box-shadow:0 3px 0 #06101d40;border-radius:16px}
+ #scene{isolation:isolate}
+ #ridge{min-height:0;height:clamp(188px,52vw,254px);object-position:60% center}
+ #scene .hud{top:8%;left:4%;width:52%;padding:9px 10px;border:1px solid #aecada;border-radius:10px 10px 18px;color:var(--m-ink);font-size:14px}
+ #level{font-size:18px;color:var(--m-mint)}
+ #trainer{font-size:10px;margin-top:2px;letter-spacing:1px}
+ #bar{margin:7px 0;height:7px}
+ #xp{font:600 11px/1.3 system-ui;color:var(--m-muted);display:block}
+ #scene #pet{width:38%;right:5%;bottom:5%;min-height:0}
+ #scene #pet .sprite{max-width:none}
+ #scene #say{left:4%;bottom:8%;max-width:49%;font:650 clamp(11px,3vw,14px)/1.3 system-ui;padding:7px 9px;overflow-wrap:anywhere}
+ .passiveCard{margin:0;padding:11px 12px;background:var(--m-panel);border-radius:12px;border-left:4px solid var(--m-mint)}
+ .passiveCard small{font-size:10px;letter-spacing:.5px}
+ .passiveCard strong{display:block;font-size:16px;line-height:1.3;margin:3px 0}
+ .passiveCard span{font-size:13px;color:var(--m-muted);display:block}
+ .passiveCard b{font-size:14px;padding:6px 8px}
+ .classStrip{display:grid;grid-template-columns:1.35fr 1fr;gap:9px;margin:0}
+ .classStrip button,#app .ownerTools .actions button{font-size:14px;padding:8px 4px;min-width:0}
+ #app #openClass{background:#9be3c6;color:#103535;box-shadow:inset 0 -3px #599f8c;border:0}
+ #app #openRanking{background:#ffe0a1;color:#402e1c;border:0;box-shadow:inset 0 -3px #bf955f}
+ #boardSummary{grid-column:1/-1;color:var(--m-muted);font-size:13px;text-align:center;font-weight:550}
+ .ownerTools{order:1;padding:12px;background:var(--m-panel);border:1px solid var(--m-line);border-radius:14px}
+ .ownerTools>small{display:block;font-size:13px;color:var(--m-muted)}
+ #guide,#choices{gap:7px;margin:10px 0;grid-template-columns:repeat(3,minmax(0,1fr));display:grid}
+ #guide button,#choices button{flex-direction:column;gap:4px;padding:7px 1px;font-size:12px}
+ #guide small,#choices small{font-size:11px}
+ #guide .orb,#choices .orb{width:32px;height:32px}
+ .paper{background:var(--m-panel);padding:14px;margin:0}
+ .paper h2{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;align-items:center;font-size:20px;margin-bottom:10px}
+ #left{font-size:12px;color:var(--m-mint)}
+ .quest{padding:12px 0;gap:9px;align-items:center;border-color:var(--m-line)}
+ .quest .orb{width:32px;height:32px}
+ .quest div{min-width:0;flex:1 1 100px}
+ .quest strong{display:block;font-size:14px}
+ .quest small{margin-top:3px;color:var(--m-muted);font-size:12px}
+ .quest .checkTask{flex-direction:column;justify-content:center;gap:3px;font-size:11px;margin:0;min-width:46px}
+ .checkTask input{margin:0;width:24px;height:24px}
+ .quest button{font-size:13px;min-height:42px}
+ .raid,.sharedTask{padding:10px;margin:9px 0 0}
+ .raidHead{font-size:15px}
+ .raidHead strong{font-size:14px}
+ .encounter{margin:10px 0}
+ .duelText{font-size:12px;white-space:normal}
+ .bossSteps label{font-size:14px}
+ #toast{bottom:calc(var(--m-foot) + 6px);z-index:55;width:max-content;max-width:90vw}
+ dialog:not(#evolve),#classRoom,#starter,#gallery,#badges,#dex,#taskLog,#weekRanks,#accessDialog{width:min(96vw,540px);max-width:calc(100% - 12px);max-height:92vh;max-height:92dvh;padding:15px;overscroll-behavior:contain;overflow-wrap:anywhere}
+ dialog::backdrop{background:#040e20bf}
+ dialog h2{font-size:20px;line-height:1.2;min-height:42px;padding-right:30px;display:flex;align-items:center}
+ dialog .close,#classRoom .close{width:42px;min-height:42px;padding:0;position:sticky;top:0;z-index:9;margin:0 0 4px 6px}
+ #classGrid{grid-template-columns:minmax(0,1fr);gap:10px}
+ #classRoom button{max-width:calc(100% - 8px)}
+ #classRoom .checkTask{min-height:44px}
+ #classRoom .sharedTask{padding:10px}
+ #classRoom details summary,#abilities summary{padding:10px 0}
+ #boardPanel,#boardList,#bossForm,.editingCard,form,label,textarea{min-width:0}
+ form{grid-template-columns:minmax(0,1fr)}
+ #party{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
+ #party button{padding:4px 1px 9px}
+ #party strong{font-size:clamp(11px,3.4vw,14px)}
+ #party .nativeLoop{width:min(86px,100%)}
+ #galleryForms button{font-size:12px}
+ #galleryForms .sprite{width:min(66px,100%)}
+ #galleryViews button{min-height:44px}
+ #galleryName{font-size:12px;line-height:1.2;max-width:50%}
+ .galleryActions button{font-size:13px}
+ #galleryTitle{padding-right:0}
+ #dexList img{width:70px;height:70px;object-fit:contain}
+ #dexList>div>div{min-width:0}
+ .badgeHeader{flex-wrap:wrap;gap:8px}
+ .badgeGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .medal{padding:9px;font-size:14px}
+ .lightTheme .medal{background:#ebefea;color:#203b46}
+ .lightTheme .medal.won{background:#d7eada;color:#204237}
+ .lightTheme .medal.won b{color:#1a5046}
+ #settings .themeSwitch{gap:8px}
+ #evolve h2{padding:0;justify-content:center}
+ #evolve #evoStage{width:100%;height:min(63vw,48dvh)}
+ #evolve #evoArt{width:min(37vw,29dvh)}
+}
+@media(max-width:359px){
+ #app .sessionLine button{font-size:12px}
+ #party{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app .classStrip button,#app .ownerTools .actions button{font-size:12px}
+ #scene .hud{padding:7px}
+ .badgeGrid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px), (pointer:coarse) and (max-width:950px) and (max-height:500px) {
+ #galleryViews button[aria-pressed=true]{background:#a3e1cc!important;color:#153439;outline:none}
+ #galleryViews button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+ #scene,.passiveCard,.classStrip{order:-1}
+ .ownerTools{order:0;padding:10px}
+ #guide{margin:7px 0 10px}
+ #guide button{gap:2px;padding:6px 2px}
+ #guide .orb{height:26px;width:26px}
+ #choices button[aria-pressed=true],#guide button[aria-pressed=true]{outline-offset:-3px}
+ #settings .check input{width:22px;height:22px;accent-color:#438d75}
+ #settings small{line-height:1.45}
+ #clock .actions button{min-width:74px}
+ #app #focusBar:not([hidden]){font-size:13px}
+ #app .sessionLine:has(#accessBell:not([hidden])){grid-template-columns:1.2fr 1fr!important}
+ #weekRanks #weekList li{font-size:14px}
+ #battle textarea{width:100%}
+ #app dialog:not(#evolve) textarea{max-width:100%;min-width:0}
+ #app #classRoom .close{top:0}
+ #dex>button:not(.close){width:100%;margin:5px 0}
+}
