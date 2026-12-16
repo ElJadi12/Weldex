@@ -713,7 +713,7 @@ html[data-look] #app #stats .statTrack>div{background:linear-gradient(var(--mint
 #app.hub .sessionLine{order:1;margin:0;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
 #app.hub #syncError:empty{display:none}
 #app.hub:not([data-page=more]) .sessionLine>:not(#syncError),#app.hub:not([data-page=more]) .sessionLine:has(#syncError:empty),
-#app.hub:not([data-page=home]) :is(#scene,.passiveCard,.hubJump),
+#app.hub:not([data-page=home]) :is(.hubPartner #scene,.passiveCard,.hubJump),
 #app.hub:not([data-page=tasks]) :is(.ownerTools,.classStrip),
 #app.hub[data-page=tasks] :is(.desktop>.board+div,.hubViews),
 #app.hub[data-page=more] :is(.desktop>.board+div,.hubSummary),
@@ -804,3 +804,32 @@ html[data-look] #app #stats .statTrack>div{background:linear-gradient(var(--mint
  #app.hub[data-page=home] #scene .hud{width:50%;padding:10px}
  #app.hub[data-page=home] #ridge{min-height:275px}
 }
+
+/* Reuse the live partner and task controls while the timer is in the foreground. */
+#app.studying>:not(#studyRoom,dialog,#toast){display:none!important}
+#app.studying{display:block;max-width:690px;margin:auto;padding:clamp(12px,4vw,32px) clamp(12px,3vw,22px) calc(24px + env(safe-area-inset-bottom))}
+#studyRoom{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+#studyRoom .studyHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5;background:var(--base);padding-block:8px}
+#studyRoom .studyHead strong{font:750 clamp(27px,6vw,42px)/1.2 system-ui;font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--mint);margin-right:auto}
+#studyRoom button:not(#pet){font-size:14px;padding:10px 14px;min-height:44px}
+#studyRoom .studyHead button:first-of-type{background:var(--action,#91e7cd);color:#142e35}
+#studyRoom>button{justify-self:center;background:transparent;color:var(--muted);border:0;box-shadow:none}
+#studyRoom .studyList{background:var(--panel);border:1px solid var(--edge);border-radius:var(--curve,16px);padding:14px;overflow-wrap:anywhere}
+#studyRoom #quests>:not(.currentStudyTask),#studyRoom :is(.delete,.encounter,.raid>small:last-child,.orb,#say),#studyRoom>small:empty{display:none!important}
+#studyRoom #quests .currentStudyTask{margin:0;padding:0;border:0;box-shadow:none;background:none}
+#studyRoom .studyList .quest strong{font-size:17px}
+#studyRoom .studyList .checkTask{min-height:44px}
+#studyRoom>small{text-align:center}
+#clock #focusAssignment{width:100%;text-overflow:ellipsis}
+#clock #pause{display:none}
+@media(max-width:480px){
+ #studyRoom .studyHead{gap:6px}
+ #studyRoom .studyHead strong{font-size:clamp(22px,6vw,28px)}
+ #studyRoom .studyHead button{font-size:13px;padding:8px}
+ #studyRoom{gap:12px}
+}
+#app #studyRoom .studyHead{padding:8px 10px;background:var(--panel);border-radius:var(--curve,14px)}
+#app #studyRoom #quests .currentStudyTask.raid{padding:0;border:0;background:transparent}
+#app #studyRoom .bossSteps label{border-width:1px}
+#app #studyRoom .raidHead{margin-bottom:7px}
+@media(max-width:360px){#app #studyRoom .studyHead strong{flex-basis:100%;text-align:center}#app #studyRoom .studyHead button{flex:1}}

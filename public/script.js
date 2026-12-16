@@ -235,10 +235,10 @@ function render() {
   if (!quests.length) $('quests').textContent = account.owner?tr('Your party is ready. Add your first task above.'):tr('No class tasks yet.');
   quests.forEach((q,i) => {
     if(q.classId&&q.steps){
-     const card=node('article','',$('quests'));card.className='sharedTask';drawSharedBoss(card,q);return
+     const card=node('article','',$('quests'));card.studyKey=focusKey(q);card.className='sharedTask';drawSharedBoss(card,q);return
     }
     if(q.boss&&quests[i-1]?.batch!==q.batch)drawBoss(q);
-    const row = document.createElement('div'); row.className = 'quest' + (q.done ? ' done' : '');
+    const row = document.createElement('div'); row.studyKey=focusKey(q);row.className = 'quest' + (q.done ? ' done' : '');
     const info = document.createElement('div'); const title = document.createElement('strong'); title.textContent = !q.classId&&q.subject&&!q.group?q.subject+' · '+q.name:q.name;
     const details = document.createElement('small'); details.textContent = `${q.xp} XP${q.due ? ' · '+tr('Due')+' ' + q.due : ''}`; if(q.perk)details.textContent+=' · '+tr(q.perk.name)+' +'+q.perk.xp+' XP';
     markCourse(title,q.subject);info.append(title,details);
@@ -246,7 +246,7 @@ function render() {
     if(q.classId){
      row.append(orb(q.rank),info);addCheck(row,q,q.done);$('quests').append(row);return
     }
-    const complete = document.createElement('button'); complete.textContent = q.done ? tr('Undo') : tr('Complete'); complete.onclick = async () => { refreshDay(); const old=Number($('total').textContent); if(q.boss&&!q.done){
+    const complete = document.createElement('button'); complete.textContent = q.done ? tr('Undo') : tr('Complete'); complete.onclick = async () => { refreshDay(); const old=Number($('total').textContent); if(q.boss&&!q.done&&study.hidden){
      const panel=Array.from($('quests').querySelectorAll('.bossBar')).find(b=>b.dataset.batch===String(q.batch));
      if(panel?.querySelector('.attacking'))return;
      complete.disabled=true;
@@ -262,6 +262,8 @@ function render() {
     const rank=q.rank || (q.group||'').split(' · ').at(-2) || (q.xp>=100?'Hard':q.xp>=50?'Medium':'Easy');
     row.append(orb(rank),info,complete);if(!q.boss)row.append(del); $('quests').append(row);
   });
+  updateStudyTask();
+  if($('clock').open&&!started)refreshFocusOptions();
   drawBadges(xp);
   if($('stats').open)drawStats();
 }
@@ -286,6 +288,7 @@ function showTimer(){
  $('start').disabled=interval!==null;
  $('start').textContent=tr(started&&interval===null?'Resume':'Start');
  $('pause').disabled=interval===null;
+ updateStudyTime();
 }
 durationField.oninput=()=>{
  if(started)return;
@@ -295,7 +298,86 @@ durationField.oninput=()=>{
  }
  showTimer();
 };
-$('focusBar').onclick=()=>$('clock').showModal();
+const focusSelect=document.createElement('select'),focusLabel=document.createElement('label');
+focusSelect.id='focusAssignment';
+const focusCaption=node('span','',focusLabel);
+focusLabel.append(focusSelect);
+$('clock').querySelector('h2').after(focusLabel);
+const study=node('section','',$('app'));study.id='studyRoom';study.hidden=true;
+const studyHead=node('div','',study);studyHead.className='studyHead';
+const studyTime=node('strong','',studyHead);studyTime.setAttribute('role','timer');
+const studyPause=node('button','',studyHead),studyBack=node('button','',studyHead);
+const studyScene=node('div','',study),studyList=node('div','',study);
+studyList.className='studyList';
+const studyMessage=node('p','',studyList);studyMessage.setAttribute('role','status');
+const studyNote=node('small','',study);studyNote.setAttribute('role','alert');
+const studyEnd=node('button','',study);
+const sceneSpot=document.createComment('partner'),listSpot=document.createComment('tasks');
+let focusTarget=null,focusOptions=[],focusScroll=0;
+function focusKey(q){return q.classId?'shared:'+q.classId:q}
+function refreshFocusOptions(){
+ const previous=focusOptions[focusSelect.selectedIndex];
+ focusCaption.textContent=langPair('Task','Tarea');
+ focusSelect.replaceChildren();focusOptions=[];
+ for(const q of quests){
+  if(q.done)continue;
+  focusOptions.push(focusKey(q));
+  node('option',(q.classId?'':q.subject?q.subject+' · ':'')+q.name,focusSelect)
+ }
+ focusOptions.push(null);node('option',langPair('Free study','Estudio libre'),focusSelect);
+ focusSelect.selectedIndex=Math.max(0,focusOptions.indexOf(previous))
+}
+function openFocus(){
+ if(started){enterStudy();return}
+ refreshFocusOptions();$('clock').showModal()
+}
+function updateStudyTask(){
+ if(study.hidden)return;
+ let found=false;
+ for(const row of $('quests').children){
+  const selected=focusTarget!==null&&row.studyKey===focusTarget;
+  row.classList.toggle('currentStudyTask',selected);
+  if(selected)found=true
+ }
+ studyList.hidden=focusTarget===null;
+ studyMessage.hidden=found;
+ studyMessage.textContent=found?'':langPair('This task is no longer available.','Esta tarea ya no está disponible.')
+}
+function updateStudyTime(){
+ if(study.hidden)return;
+ studyTime.textContent=remaining?$('focusTime').textContent:tr('Done!');
+ studyPause.hidden=!started;
+ studyPause.textContent=interval===null?tr('Resume'):tr('Pause');
+ studyBack.textContent=started?langPair('Minimize','Minimizar'):langPair('Back','Volver');
+ studyEnd.hidden=!started;
+ studyEnd.textContent=langPair('End session','Terminar sesión');
+ if(!started)studyNote.textContent=$('focusNote').textContent
+}
+function enterStudy(){
+ if(!study.hidden)return;
+ focusScroll=window.scrollY;
+ $('scene').before(sceneSpot);$('quests').before(listSpot);
+ studyScene.append($('scene'));studyList.append($('quests'));
+ study.hidden=false;studyNote.textContent='';
+ $('app').classList.add('studying');
+ updateStudyTask();updateStudyTime();
+ window.scrollTo(0,0);studyPause.focus({preventScroll:true})
+}
+function leaveStudy(){
+ if(study.hidden)return;
+ sceneSpot.replaceWith($('scene'));listSpot.replaceWith($('quests'));
+ study.hidden=true;$('app').classList.remove('studying');
+ window.scrollTo(0,focusScroll)
+}
+studyBack.onclick=leaveStudy;
+studyPause.onclick=()=>$(interval===null?'start':'pause').click();
+studyEnd.onclick=()=>{$('reset').click();leaveStudy()};
+$('focusBar').onclick=openFocus;
+document.querySelector('#app header nav button:nth-child(2)').onclick=openFocus;
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!study.hidden&&!document.querySelector('dialog[open]'))leaveStudy()
+});
+
 let focusXP=0, sessions=0;
 try{focusXP=Number(profileStore.getItem('sq-focus-xp'))||0}catch{}
 try{sessions=Math.max(Math.floor(focusXP/10),Number(profileStore.getItem('sq-focus-sessions'))||0)}catch{}
@@ -320,11 +402,12 @@ function tick(){
  try{profileStore.setItem('sq-focus-sessions',String(sessions))}catch{}
  render();
  rewardMotion(beforeFocus,Number($('total').textContent),false);
- $('focusNote').textContent+=badgeMessage();
+ $('focusNote').textContent+=badgeMessage();updateStudyTime();
 }
 $('start').onclick=()=>{
  if(interval!==null||!durationField.reportValidity())return;
  if(!started){
+  focusTarget=focusOptions[focusSelect.selectedIndex]??null;
   duration=durationField.valueAsNumber;
   remaining=duration*60;
   try{profileStore.setItem('sq-focus-duration',String(duration))}catch{}
@@ -332,7 +415,8 @@ $('start').onclick=()=>{
  }
  end=Date.now()+remaining*1000;
  interval=setInterval(tick,250);setFocusMotion(true);showTimer();
- $('clock').close();
+ if($('clock').open)$('clock').close();
+ enterStudy();
 };
 $('pause').onclick=()=>{
  if(interval===null)return;
@@ -949,7 +1033,7 @@ function setBossBusy(id,busy){
 function addCheck(box,q,done,step,stepText){
  const label=node('label','',box),check=node('input','',label);
  label.className='checkTask';check.type='checkbox';check.checked=done;
- label.append(document.createTextNode(stepText??(done?tr('completed'):langPair('Done','Hecha'))));
+ label.append(document.createTextNode(stepText??(done?langPair('Completed','Completada'):langPair('Done','Hecha'))));
  check.onchange=async()=>{
   if(pendingHits.has(q.id)){check.checked=done;return}
   check.disabled=true;
@@ -957,7 +1041,7 @@ function addCheck(box,q,done,step,stepText){
   if(q.steps)setBossBusy(q.id,true);
   try{
    const result=await api({op:'check',id:q.id,version:q.version,checked,step});
-   if(q.steps&&checked&&result.hit){
+   if(q.steps&&checked&&result.hit&&study.hidden){
     const arena=box.closest('.raid').querySelector('.encounter');
     try{await playMove(arena)}catch(err){console.warn('Battle animation skipped',err)}
    }
@@ -968,7 +1052,7 @@ function addCheck(box,q,done,step,stepText){
     celebrate(total-old,q.rank);rewardMotion(old,total,won);
     if(won)$('toast').textContent+=' · '+tr('Boss defeated!')
    }
-  }catch(e){check.checked=done;fail(e);$('syncError').textContent=$('boardError').textContent}
+  }catch(e){check.checked=done;fail(e);if(!study.hidden)studyNote.textContent=$('boardError').textContent;$('syncError').textContent=$('boardError').textContent}
   finally{if(q.steps)setBossBusy(q.id,false);check.disabled=false}
  }
 }
@@ -1543,7 +1627,7 @@ $('statsPeriod').onchange=drawStats;
  }
  pages.home=link(rail,'home','Home','Inicio',()=>go('home'));
  pages.tasks=link(rail,'tasks','Tasks','Tareas',()=>go('tasks'));
- link(rail,'focus','Focus','Focus',()=>show('clock'));
+ link(rail,'focus','Focus','Focus',openFocus);
  pages.progress=link(rail,'progress','Progress','Progreso',()=>go('progress'));
  pages.more=link(rail,'more','Menu','Menú',()=>go('more'));
  const extras=[
@@ -1574,7 +1658,7 @@ $('statsPeriod').onchange=drawStats;
   heading.textContent=page==='home'?langPair('Hello, ','Hola, ')+account.name:pages[page].textContent;
   metrics[0].textContent=quests.filter(q=>!q.done).length;
   metrics[1].textContent=$('count').textContent;metrics[2].textContent=$('total').textContent;
-  if(hub&&!quests.length)$('quests').textContent=langPair('No tasks yet.','Todavía no hay tareas.');
+  if(hub&&!quests.length&&study.hidden)$('quests').textContent=langPair('No tasks yet.','Todavía no hay tareas.');
  }
  function layout(on){
   root.classList.toggle('hub',on);root.dataset.page='home';
