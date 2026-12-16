@@ -124,6 +124,28 @@ function giratinaSprite(){
  return sprite
 }
 
+// Twelve frames per arm, with a short hold at the top and both pillars
+// grounded between repetitions. Coordinates match the 96px upload.
+function pillarPose(input,out,tick){
+ const lift=[0,1,3,6,9,11,11,10,8,5,2,0];
+ const step=tick%24;
+ const left=step<12?lift[step]:0,right=step>=12?lift[step-12]:0;
+ out.set(input);
+ if(!left&&!right)return;
+ for(let x=0;x<96;x++){
+  const rigid=x<=20||x>=59;
+  const weight=left?Math.min(1,(34-x)/12):Math.min(1,(x-50)/9);
+  if(weight<=0)continue;
+  const rise=Math.round((left||right)*weight);
+  // The grip travels with the concrete. Blend the upper arms toward
+  // their shoulders while keeping the torso and legs stationary.
+  for(let y=0;y<(rigid?96:51);y++){
+   const offset=rigid?rise:Math.round(rise*Math.min(1,(51-y)/15));
+   out[y*96+x]=y+offset<96?input[(y+offset)*96+x]:0
+  }
+ }
+}
+
 function articulatedSprite(source,name,type,form){
  const boss=name==='Giratina';
  const sprite=dragonLayer();
@@ -168,6 +190,11 @@ function articulatedSprite(source,name,type,form){
   if(previous===tick)return;
   previous=tick;
   if(!active){output.set(pixels);brush.putImageData(frame,0,0);return}
+  if(name==='Conkeldurr'){
+   pillarPose(pixels,output,tick);
+   brush.putImageData(frame,0,0);
+   return
+  }
   if(!weights)prepareWeights();
   const phase=tick*.21*speed;
   const {dx,dy,breath,beat}=idleMotion(cycle,tick);
