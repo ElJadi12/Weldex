@@ -89,8 +89,7 @@ nav,.actions{flex-wrap:wrap}#settings label{margin-top:20px}html[lang=es] .actio
 #evoSky{position:absolute;height:100%;width:100%;object-fit:contain;image-rendering:pixelated}
 #evoArt{position:relative;width:min(38vw,30vh,310px);aspect-ratio:1;display:grid;place-items:center}
 #evoArt .sprite{grid-area:1/1;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
-#evoArt .nativeLoop>img,#evoArt .nativeLoop>canvas{bottom:50%;transform:translate(-50%,50%);object-position:center}
-#evoArt .totodile>img,#evoArt .totodile>canvas{bottom:-63.5%;transform:translateX(-50%)}
+#evoArt .nativeLoop{--floor:10%}
 #evolve h2{color:#fff;font:bold clamp(18px,4.8vw,32px) monospace;margin:4px 0;text-wrap:balance}
 #evoNames{font:700 clamp(14px,3vw,20px) monospace;margin:6px 0 18px;color:var(--energy)}
 #evolve footer{display:flex;gap:10px;justify-content:center}
@@ -307,17 +306,11 @@ nav,.actions{flex-wrap:wrap}#settings label{margin-top:20px}html[lang=es] .actio
 #weekRules{display:block;line-height:1.5}
 @media(max-width:520px){.classStrip{gap:8px}.classStrip button{flex:1 1 115px;padding:10px 6px;font-size:14px}.classStrip strong{flex-basis:100%}}
 
-/* Native GIFs face left at home and right in battle. Keep the feet aligned. */
-.nativeLoop{display:block;aspect-ratio:1;position:relative;--extent:94%}
-.nativeLoop.stage0{--extent:70%}
-.nativeLoop.stage1{--extent:83%}
-.nativeLoop>img,.nativeLoop>canvas{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:var(--extent);height:var(--extent);image-rendering:pixelated;object-fit:contain;object-position:center bottom}
+/* Align the visible feet with each platform, independently of file padding. */
+.nativeLoop{display:block;aspect-ratio:1;position:relative;--floor:16%;pointer-events:none}
+.nativeLoop>img,.nativeLoop>canvas{position:absolute;left:var(--center);bottom:calc(var(--floor) - var(--padding));transform:translateX(-50%);width:var(--extent);height:var(--extent);max-width:none;max-height:none;image-rendering:pixelated;object-fit:contain;object-position:center bottom}
 #scene:not(.cheer,.victory) #pet .nativeLoop{animation:none}
-.duelAlly .nativeLoop{transform:none}
+.duelAlly .nativeLoop{transform:none;--floor:3%}
 .duelAlly .nativeLoop.reflected{transform:scaleX(-1)}
-#galleryPose .nativeLoop{height:100%;width:100%;bottom:5%}
-.duelAlly .owlBack{transform:none;image-rendering:pixelated}
-/* Totodile has a 120px square GIF with 41px below the feet.
-   Fit the full jump (rows 18–79) in the same slot as the other starters. */
-.nativeLoop.totodile{--extent:186%;overflow:hidden}
-.nativeLoop.totodile>img,.nativeLoop.totodile>canvas{bottom:-63.5%}
+#galleryPose .nativeLoop{height:100%;width:100%;--floor:11%}
+#pet .nativeLoop>canvas{padding:0}
