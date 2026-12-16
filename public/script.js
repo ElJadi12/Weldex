@@ -750,7 +750,7 @@ function addCheck(box,q,done,step,stepText){
     const arena=box.closest('.raid').querySelector('.encounter');
     try{await playMove(arena)}catch(err){console.warn('Battle animation skipped',err)}
    }
-   await refreshBoard(true,!!q.steps);
+   await refreshBoard(true,!!q.steps||account.admin);
    const total=Number($('total').textContent);
    if(total>old){
     const won=!!q.steps&&!!state.me?.marks[q.id];
@@ -765,7 +765,7 @@ function loadClass(){
  if(!state?.me)return;
  // Keep private tasks local to the owner's profile. Boss progress comes from the board.
  const privateTasks=account.owner?quests.filter(q=>!q.classId):[];
- const shared=state.tasks.filter(q=>!account.owner||q.steps).map(q=>({...q,classId:q.id,boss:q.steps?q.title:null,name:q.subject+' · '+q.title,done:!!state.me.marks[q.id],finished:state.me.dates?.[q.id]}));
+ const shared=state.tasks.map(q=>({...q,classId:q.id,boss:q.steps?q.title:null,name:q.subject+' · '+q.title,done:!!state.me.marks[q.id],finished:state.me.dates?.[q.id]}));
  quests=shared.concat(privateTasks);
  for(const q of shared){
  const entry=state.me.extras?.[q.id];
@@ -908,7 +908,7 @@ function displayBoard(keep=false){
  const count=tasks.filter(q=>!me?.marks[q.id]).length;
  const pendingLabel=language==='es'&&count===1?' pendiente':t(' pending',' pendientes');
  const taskLabel=tasks.length===1?t(' class task',' tarea del curso'):t(' class tasks',' tareas del curso');
- const summary=me&&!state.owner?me.nick+' · '+points(me)+' XP · '+count+pendingLabel:tasks.length+taskLabel;
+ const summary=me?me.nick+' · '+points(me)+' XP · '+count+pendingLabel:tasks.length+taskLabel;
  $('boardSummary').textContent=summary;
  $('boardScore').textContent=summary;
  if(state?.owner)node('small',state.members.map(m=>m.nick+' · '+points(m)+' XP').join('  |  '),list);
@@ -941,7 +941,8 @@ function displayBoard(keep=false){
   cancel.focus();box.scrollIntoView({block:'nearest'})
  });
 
- if(!state.owner){addCheck(box,q,!!me.marks[q.id]);continue}
+ if(!q.steps&&me)addCheck(box,q,!!me.marks[q.id]);
+ if(!state.owner)continue;
  const n=state.members.filter(m=>m.marks[q.id]).length;
  node('small',n+' / '+state.members.length+t(' completed',' completaron la tarea'),box)
  }else if(me){

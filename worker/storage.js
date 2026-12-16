@@ -240,7 +240,7 @@ export async function handle(request,db,env){
  const currentSteps=existing?.steps?JSON.parse(existing.steps):null;
  if(currentSteps&&op!=='check'&&!owner)return fail('denied',403);
  if(op==='check'){
- if((owner&&!currentSteps)||typeof checked!=='boolean')return fail('denied',403);
+ if(typeof checked!=='boolean')return fail('denied',403);
  if(currentSteps){
   const step=data.step;
   if(!Number.isInteger(step)||step<0||step>=currentSteps.length)return fail('invalid');
