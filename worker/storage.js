@@ -162,6 +162,13 @@ export async function handle(request,db,env){
  return fail('invalid')
  }
  if(request.headers.get('x-account')!==uid)return fail('expired',401);
+ if(op==='history'){
+  if(!admin)return fail('denied',403);
+  const cursor=data.before??Number.MAX_SAFE_INTEGER;
+  if(!Number.isSafeInteger(cursor)||cursor<1)return fail('invalid');
+  const events=await rows('SELECT * FROM task_history WHERE id<? ORDER BY id DESC LIMIT 21',cursor);
+  return reply({more:events.length>20,events:events.slice(0,20).map(e=>({...e,previous:JSON.parse(e.previous),next:JSON.parse(e.next)}))})
+ }
  if(op==='arrivals'){
   if(!admin)return fail('denied',403);
   const events=await rows('SELECT e.id,a.name,e.stamp,e.kind FROM class_arrivals e JOIN accounts a ON a.id=e.account_id WHERE e.stamp>=? ORDER BY e.id DESC LIMIT 50',now-WEEK);
@@ -205,7 +212,7 @@ export async function handle(request,db,env){
  if(!admin&&op!=='check')return fail('denied',403);
  if(op!=='add'&&(!valid(id,50)||!Number.isSafeInteger(version)))return fail('invalid');
  if(op==='add'&&data.steps!==undefined&&!owner)return fail('denied',403);
- const existing=op==='add'?null:await one('SELECT steps FROM assignments WHERE id=? AND version=?',id,version);
+ const existing=op==='add'?null:await one('SELECT * FROM assignments WHERE id=? AND version=?',id,version);
  if(op!=='add'&&!existing)return fail('stale',409);
  const currentSteps=existing?.steps?JSON.parse(existing.steps):null;
  if(currentSteps&&op!=='check'&&!owner)return fail('denied',403);
@@ -228,8 +235,15 @@ export async function handle(request,db,env){
  }else await stmt('DELETE FROM completions WHERE account_id=? AND task_id=?',uid,id).run();
  return reply({ok:true})
  }
+ // Record the exact version being replaced in the same transaction.
+ const logChange=(task,next)=>{
+  const insert='INSERT INTO task_history(task_id,actor,stamp,action,previous,next) ';
+  const args=[task,who.name,now,op,existing?JSON.stringify({title:existing.title,subject:existing.subject,due:existing.due,rank:existing.rank,steps:currentSteps}):null,next];
+  return existing?stmt(insert+'SELECT ?,?,?,?,?,? FROM assignments WHERE id=? AND version=?',...args,id,version)
+                 :stmt(insert+'VALUES(?,?,?,?,?,?)',...args)
+ };
  if(op==='remove'){
- const result=await stmt('DELETE FROM assignments WHERE id=? AND version=?',id,version).run();
+ const [,result]=await db.batch([logChange(id,null),stmt('DELETE FROM assignments WHERE id=? AND version=?',id,version)]);
  return result.meta.changes?reply({ok:true}):fail('stale',409)
  }
  const steps=data.steps===undefined?currentSteps:data.steps;
@@ -239,12 +253,13 @@ export async function handle(request,db,env){
  const validDate=(steps&&due==='')||(typeof due==='string'&&/^\d{4}-\d\d-\d\d$/.test(due)&&!isNaN(Date.parse(due))&&new Date(due).toISOString().slice(0,10)===due);
  if(!['add','edit'].includes(op)||!valid(subject,48)||!valid(title,320)||!validDate||(!steps&&!Object.hasOwn(xp,rank)))return fail('invalid');
  const difficulty=steps?'Hard':rank;
+ const next=JSON.stringify({title:title.trim(),subject:subject.trim(),due,rank:difficulty,steps:JSON.parse(stepText)});
  if(op==='add'){
  const createdId=crypto.randomUUID();
- await stmt('INSERT INTO assignments(id,title,subject,rank,due,created,stamp,steps) VALUES(?,?,?,?,?,?,?,?)',createdId,title.trim(),subject.trim(),difficulty,due,asDay(now),now,stepText).run();
+ await db.batch([stmt('INSERT INTO assignments(id,title,subject,rank,due,created,stamp,steps) VALUES(?,?,?,?,?,?,?,?)',createdId,title.trim(),subject.trim(),difficulty,due,asDay(now),now,stepText),logChange(createdId,next)]);
  return reply({createdId})
  }
- const result=await stmt('UPDATE assignments SET title=?,subject=?,rank=?,due=?,steps=?,version=version+1 WHERE id=? AND version=?',title.trim(),subject.trim(),difficulty,due,stepText,id,version).run();
+ const [,result]=await db.batch([logChange(id,next),stmt('UPDATE assignments SET title=?,subject=?,rank=?,due=?,steps=?,version=version+1 WHERE id=? AND version=?',title.trim(),subject.trim(),difficulty,due,stepText,id,version)]);
  return result.meta.changes?reply({ok:true}):fail('stale',409)
  }catch(e){return fail(e instanceof SyntaxError?'invalid':'server',e instanceof SyntaxError?400:500)}
 }

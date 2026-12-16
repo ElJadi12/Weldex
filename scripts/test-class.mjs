@@ -14,7 +14,7 @@ const presidentCode=randomUUID().toUpperCase();
 const env={PRESIDENT_DIGEST:digest(presidentCode),OWNER_DIGEST:digest(adminCode),INVITE_DIGEST:digest(studentCode)};
 const jadiel={},friend={},other={};
 async function req(who,op,args={},status=200){
- const path=['arrivals','setPresident','read','add','edit','remove','check'].includes(op)?'board':'auth';
+ const path=['history','arrivals','setPresident','read','add','edit','remove','check'].includes(op)?'board':'auth';
  const r=await handle(new Request('https://test.local/'+path,{method:'POST',headers:{'content-type':'application/json','x-account':who.id||'','x-sq-session':who.session||''},body:JSON.stringify({op,...args})}),db,env);
  const res=await r.json();assert.equal(r.status,status,op+' '+res.error);
  if(res.session)who.session=res.session;if(op==='me')who.id=res.id;
@@ -45,7 +45,15 @@ await req(friend,'login',{name:'tester',password});assert.equal((await req(frien
 assert.equal((await req(friend,'read')).me.points,50);
 await req(jadiel,'edit',{...task,rank:'Hard',id,version:1});
 assert.equal((await req(friend,'read')).me.points,100);
+await req(friend,'history',{},403);
+await req(jadiel,'remove',{id,version:1},409);
 await req(jadiel,'remove',{id,version:2});
+const audit=(await req(jadiel,'history')).events;
+assert.deepEqual(audit.map(e=>e.action),['remove','edit','add']);
+assert.equal(audit[1].previous.rank,'Medium');
+assert.equal(audit[1].next.rank,'Hard');
+assert.deepEqual(audit[0].previous,audit[1].next);
+assert.equal((await req(jadiel,'history',{before:audit[1].id})).events.length,1);
 assert.equal((await req(friend,'read')).me.points,0);
 console.log('OK · 3 accounts, permissions, sync, persistence, XP');
 
@@ -73,9 +81,11 @@ const revoke={member:friend.id,enabled:false};
 await req(other,'setPresident',revoke,403);
 await req(friend,'setPresident',revoke,403);
 await req(jadiel,'setPresident',revoke);await req(friend,'arrivals',{},403);
-await req(friend,'remove',{id:pid,version:2},403);
+await req(friend,'history',{},403);await req(friend,'remove',{id:pid,version:2},403);
 await req(jadiel,'setPresident',{...revoke,enabled:true});
 await req(friend,'remove',{id:pid,version:2});
+assert.equal((await req(friend,'history')).events[0].actor,'Tester');
+console.log('OK · history permissions, changes, pagination and attribution');
 await req(friend,'logout');
 await req(friend,'login',{name:'Tester',password});assert((await req(friend,'me')).admin);
 const project={subject:'Art',title:'Museum project',due:'',steps:['Research','Build','Present'],xp:999};

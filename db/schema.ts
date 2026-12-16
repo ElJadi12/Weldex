@@ -34,3 +34,11 @@ export const signupTickets=sqliteTable('signup_tickets',{
 export const arrivals=sqliteTable('class_arrivals',{
  id:integer('id').primaryKey({autoIncrement:true}),uid:text('account_id').notNull().references(()=>users.id,{onDelete:'cascade'}),stamp:integer('stamp').notNull(),kind:text('kind').notNull()
 });
+
+// Independent of assignments so withdrawing a task preserves its history.
+export const taskHistory=sqliteTable('task_history',{
+ id:integer('id').primaryKey({autoIncrement:true}),
+ task:text('task_id').notNull(), actor:text('actor').notNull(),
+ stamp:integer('stamp').notNull(), action:text('action').notNull(),
+ previous:text('previous'), next:text('next')
+});

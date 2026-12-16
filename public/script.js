@@ -9,6 +9,7 @@ Object.assign(spanish,{
  'Enable partner animations in Settings to see movement.':'Activa las animaciones del compañero en Configuración para ver el movimiento.'
 });
 Object.assign(spanish,{'Duration in minutes':'Duración en minutos','Ⅱ Paused':'Ⅱ En pausa','Resume':'Reanudar'});
+Object.assign(spanish,{'Task history':'Historial de tareas','Load more':'Ver más'});
 let language='en';
 try{if(profileStore.getItem('sq-language')==='es')language='es'}catch{}
 function tr(key){return language==='es'&&Object.hasOwn(spanish,key)?spanish[key]:key}
@@ -1103,3 +1104,52 @@ $('galleryEvolve').onclick=()=>{
  showEvolution(from,from+1,true,$('familySelect').selectedIndex)
 };
 $('gallery').onclose=()=>{if(!$('gallery').open)stopGallery()};
+
+if(account.admin && !demoMode){
+ const t=langPair,dialog=$('taskLog'),list=$('logItems'),notice=$('logNotice'),more=$('logMore');
+ let cursor,requestNo=0;
+ function showChange(event){
+  const {previous:old,next,actor,stamp,action}=event,task=next||old;
+  const card=node('details','',list),head=node('summary','',card);
+  const label={add:t('Published','Publicada'),edit:t('Edited','Editada'),remove:t('Withdrawn','Retirada')}[action];
+  node('b',label+(task.steps?' · Boss':'')+' · '+task.subject,head);
+  node('strong',task.title,head);
+  const when=new Date(stamp).toLocaleString(language==='es'?'es-DO':'en-US',{timeZone:'America/Santo_Domingo',dateStyle:'medium',timeStyle:'short'});
+  node('small',actor+' · '+when+' (UTC−4)',head);
+  let count=0;
+  function field(label,a,b){
+   if(old&&next&&a===b)return;
+   count++;
+   const row=node('p','',card);
+   node('b',label,row);
+   if(old)node('span',(next?t('Before · ','Antes · '):'')+(a||'—'),row);
+   if(next)node('span',(old?t('After · ','Después · '):'')+(b||'—'),row)
+  }
+  field(t('Subject','Materia'),old?.subject,next?.subject);
+  field(t('Title','Título'),old?.title,next?.title);
+  field(t('Due date','Entrega'),old?.due,next?.due);
+  if(!task.steps)field(t('Difficulty','Dificultad'),tr(old?.rank||''),tr(next?.rank||''));
+  task.steps?.forEach((_,i)=>field(t('Step ','Paso ')+(i+1),old?.steps[i],next?.steps[i]));
+  if(!count)node('p',t('Saved without changes.','Se guardó sin cambios.'),card)
+ }
+ async function loadHistory(){
+  const ticket=++requestNo;
+  more.hidden=true;notice.textContent=t('Loading…','Cargando…');
+  try{
+   const page=await api({op:'history',before:cursor});
+   if(ticket!==requestNo)return;
+   page.events.forEach(showChange);
+   cursor=page.events.at(-1)?.id;
+   more.hidden=!page.more;
+   notice.textContent=list.childElementCount?'':t('No changes yet.','Todavía no hay cambios registrados.')
+  }catch(e){
+   if(ticket!==requestNo)return;
+   if(e.message==='denied'){list.replaceChildren();dialog.close();location.reload();return}
+   notice.textContent=t('Could not load history. Try again.','No se pudo cargar el historial. Inténtalo de nuevo.');
+   more.hidden=false
+  }
+ }
+ $('taskLogButton').hidden=false;
+ $('taskLogButton').onclick=()=>{cursor=undefined;list.replaceChildren();dialog.showModal();loadHistory()};
+ more.onclick=loadHistory
+}
