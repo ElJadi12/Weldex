@@ -82,7 +82,6 @@ function setFighter(panel){
  if(panel.dataset.name!==name){
   const art=movingPartner(family,level,true);
   art.setAttribute('aria-hidden','true');
-  if(!art.classList.contains('owlBack'))art.addEventListener('sprite-ready',()=>positionFighter(art,name,level),{once:true});
   panel.querySelector('.duelAlly').replaceChildren(art)
  }
  Object.assign(panel.dataset,{name,move,type:r.type});

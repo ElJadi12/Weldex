@@ -83,11 +83,15 @@ function skillPanel(xpTotal=Number($('total').textContent)){
  $('perkNote').textContent=type==='Psychic'?tr('Keep your Psychic partner active when the timer finishes.'):tr('Once per assignment, on the final step.');
  if(remaining>0)$('focusNote').textContent=type==='Psychic'?tr('Mind Link · +10 XP per full session'):tr('Choose Abra’s line for a +10 XP Focus bonus.');
 }
+// Old saves and past task credits retain the original Grass starter name.
+function starterName(name){return name==='Rowlet'?'Treecko':name}
 let family=0,hasStarter=false;
 try{
- const saved=profileStore.getItem('sq-starter');
+ const original=profileStore.getItem('sq-starter');
+ const saved=starterName(original);
  const index=roster.findIndex(r=>r.names[0]===saved);
  if(index>=0||saved==='0'){family=Math.max(0,index);hasStarter=true}
+ if(original!==saved)profileStore.setItem('sq-starter',saved);
 }catch{}
 function monday(date){
  const d=new Date(date+'T12:00:00');d.setDate(d.getDate()-(d.getDay()+6)%7);return localDay(d)
@@ -794,7 +798,7 @@ function loadClass(){
  for(const q of shared){
  const entry=state.me.extras?.[q.id];
  if(!q.done||!entry)continue;
- const type=roster.find(r=>r.names[0]===entry.starter)?.type;
+ const type=roster.find(r=>r.names[0]===starterName(entry.starter))?.type;
  if(!type)continue;
  const [name,xp,,check]=skills[type];
  if(check({rank:q.rank,day:q.finished,hour:entry.hour,due:q.due,created:q.created,size:q.steps?.length||1,boss:!!q.steps}))q.perk={name,xp}
