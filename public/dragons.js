@@ -53,11 +53,11 @@ function dragonSprite(form){
   sprite.dispatchEvent(new Event("sprite-ready"))
  };
 
- function pivot(part,x,y,angle,stretch=1){
+ function pivot(part,x,y,angle){
   ctx.save();
   ctx.translate(x,y);
   ctx.rotate(angle);
-  ctx.scale(1,stretch);
+
   ctx.drawImage(part,-x,-y);
   ctx.restore()
  }
@@ -91,8 +91,8 @@ function dragonSprite(form){
    // Overlap the joint where the upper tail swings away from its base.
    ctx.drawImage(image,65,50,8,5,65,50,8,5);
    pivot(tail,66,53,Math.sin(phase/2.6)*.18);
-   pivot(far,32,27,-flap*.35,.93+.12*flap);
-   pivot(near,50,34,flap*.43,.94+.13*flap);
+   pivot(far,32,27,-flap*.23);
+   pivot(near,50,34,flap*.26);
    ctx.drawImage(body,0,0);
    if(blink){
     ctx.fillStyle='#ef9b3e';ctx.fillRect(40,22,5,5);
@@ -108,14 +108,12 @@ function dragonSprite(form){
   pivot(tail,long?34:51,long?66:59,tailAngle);
   const neck=long?40:47,base=long?65:60;
   const sway=Math.round((long?4:3)*Math.sin(wave));
-  const rise=Math.round((long?2.5:2)*Math.cos(wave*2));
+  const rise=0;
   // Keep the face rigid and taper the motion down to the grounded coil.
   for(let y=0;y<96;y++){
    const fraction=Math.max(0,Math.min(1,(base-y)/(base-neck)));
    const dx=Math.round(sway*fraction+(long?2:1)*Math.sin(fraction*Math.PI)*Math.cos(wave));
-   const dy=Math.round(rise*fraction);
-   const stretch=Math.round(rise*Math.max(0,Math.min(1,(base-y-1)/(base-neck))))-dy;
-   ctx.drawImage(body,0,y,96,1,dx,y+dy,96,1+stretch)
+   ctx.drawImage(body,0,y,96,1,dx,y,96,1)
   }
   if(blink){
    const x=(long?43:47)+sway,y=(long?27:37)+rise;

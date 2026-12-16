@@ -1,6 +1,6 @@
 // Each landmark belongs to a specific part of the supplied 96px sprite.
 // [center x, center y, horizontal radius, vertical radius, travel x, travel y, phase]
-// Nearby pixels follow the joint, with a smooth falloff toward its attached edge.
+// Effects use these reference points independently from the pose.
 const partnerJoints = {
  // Giratina: left and right wings, armored head, tail tip and collar.
  Giratina:[[16,23,17,25,-4,6,0],[77,23,18,25,4,6,0],[44,19,17,18,1,2,1.5],[77,51,12,15,3,-3,2.1],[41,40,15,22,0,1.5,1.4]],
@@ -146,6 +146,69 @@ function pillarPose(input,out,tick){
  }
 }
 
+// Each hinge selects an outer silhouette. Only the named appendage turns.
+// x, y, left, top, right, bottom, swing in degrees, phase, optional tempo.
+const hinges={
+ Charmander:[[60,55,58,38,78,55,10,0,2]],
+ Charmeleon:[[66,54,64,28,85,53,8,0]],
+ Charizard:[[64,32,64,10,89,51,7,0],[25,29,6,10,25,40,-7,0]],
+ Totodile:[[57,56,57,42,70,62,12,0]],
+ Croconaw:[[61,58,61,46,75,66,10,0]],
+ Feraligatr:[[72,63,72,45,90,76,7,0]],
+ Dartrix:[[39,49,5,22,39,66,12,0]],
+ Decidueye:[[31,62,7,35,31,79,-5,0],[70,67,70,42,90,87,6,.3]],
+ Pichu:[[39,37,29,20,42,37,9,0,2],[53,39,51,24,66,39,-10,.6,2]],
+ Pikachu:[[59,50,60,28,77,53,10,0],[38,37,29,20,42,37,8,.3,2]],
+ Raichu:[[21,48,6,21,21,52,7,0]],
+ Haunter:[[28,56,12,49,30,72,12,0],[66,50,65,40,80,62,-12,3.14]],
+ Gengar:[[65,48,65,39,79,55,11,0]],
+ Abra:[[60,59,60,44,76,62,11,0]],
+ Kadabra:[[26,48,11,25,26,51,9,0]],
+ Alakazam:[[20,39,6,8,20,42,7,0],[72,39,72,10,86,43,-7,3.14]],
+ Geodude:[[35,48,17,30,35,60,13,0],[63,49,63,30,82,60,-13,0]],
+ Graveler:[[26,42,10,28,26,55,9,0],[67,43,67,24,84,54,-9,3.14]],
+ Gible:[[47,31,38,15,61,31,7,0]],
+ Gabite:[[29,49,10,41,29,61,8,0],[65,51,65,39,84,62,-8,3.14]],
+ Garchomp:[[26,48,6,33,26,64,9,0],[67,57,67,40,89,67,-9,0]],
+ Metang:[[29,52,6,45,29,79,7,0],[68,50,68,43,89,77,-7,3.14]],
+ Hydreigon:[[64,28,64,4,93,36,7,0],[23,48,4,42,23,66,8,.7]],
+ Kirlia:[[41,47,29,40,41,57,10,0],[55,47,55,38,67,56,-10,0]],
+ Gardevoir:[[29,43,9,35,29,52,10,0],[62,68,62,54,89,85,6,.7]],
+ Caterpie:[[44,41,37,26,51,41,11,0]],
+ Butterfree:[[41,45,13,14,41,69,10,0],[55,45,55,14,83,69,-10,0]],
+ 'Nidoran♂':[[39,43,26,23,43,43,7,0],[51,42,49,22,67,42,-9,1]],
+ Nidorino:[[47,36,37,14,63,36,6,0]],
+ Nidoking:[[69,59,69,41,91,74,9,0]],
+ Pidgey:[[55,52,55,40,73,62,9,0,2]],
+ Pidgeotto:[[35,44,4,2,35,45,-10,0],[55,40,55,1,84,44,10,0]],
+ Pidgeot:[[59,40,59,20,82,48,6,0]],
+ Vigoroth:[[25,51,6,32,25,69,10,0],[63,45,63,25,83,63,-10,0]],
+ Giratina:[[30,30,3,3,30,44,-6,0],[60,30,60,3,93,44,6,0]]
+};
+
+// Turn around a fixed joint using nearest-neighbour source samples.
+// Keep a small overlap at the pivot, never stretch a face or torso.
+function turnParts(source,out,parts,beat){
+ out.set(source);
+ for(const [cx,cy,l,t,r,b,arc,delay,freq=1] of parts){
+  const a=arc*Math.sin(beat*freq+delay)*Math.PI/180;
+  const cos=Math.cos(a),sin=Math.sin(a);
+  const pad=Math.ceil(Math.abs(a)*Math.hypot(r-l,b-t))+1;
+  for(let y=Math.max(0,t-pad);y<Math.min(96,b+pad);y++){
+   for(let x=Math.max(0,l-pad);x<Math.min(96,r+pad);x++){
+    const dx=x-cx,dy=y-cy,i=y*96+x;
+    const u=Math.round(cx+cos*dx+sin*dy),v=Math.round(cy-sin*dx+cos*dy);
+    const inside=x>=l&&x<r&&y>=t&&y<b;
+    if(!inside&&source[i]>>>24)continue;
+    if(u>=l&&u<r&&v>=t&&v<b){
+     const pixel=source[v*96+u];
+     if(pixel>>>24||dx*dx+dy*dy>64)out[i]=pixel
+    }
+   }
+  }
+ }
+}
+
 function articulatedSprite(source,name,type,form){
  const boss=name==='Giratina';
  const sprite=dragonLayer();
@@ -155,73 +218,53 @@ function articulatedSprite(source,name,type,form){
  const brush=sprite.getContext('2d');
  const joints=partnerJoints[name];
  const cycle=boss?['guard',34,4,1]:idleCycles[type][form];
- let pixels,frame,output,weights,previous;
- let top=96,ground=0;
+ let original,pixels,frame,output,previous;
  const speed={Electric:1.36,Bug:1.38,Flying:1.2,Rock:.8,Normal:.65,Ice:.78}[type]||1;
  function ready(){
   const width=source.naturalWidth||source.width,height=source.naturalHeight||source.height;
   brush.drawImage(source,(96-width)>>1,(96-height)>>1);
-  const original=brush.getImageData(0,0,96,96);
+  original=brush.getImageData(0,0,96,96);
   pixels=new Uint32Array(original.data.buffer);
-  for(let i=0;i<pixels.length;i++){
-   if(original.data[i*4+3]<90)continue;
-   const y=Math.floor(i/96);
-   top=Math.min(top,y);
-   ground=Math.max(ground,y)
-  }
   frame=brush.createImageData(96,96);
   output=new Uint32Array(frame.data.buffer);
-  // Cache the influence of each landmark only for the current companion.
   sprite.dispatchEvent(new Event('sprite-ready'))
- }
- function prepareWeights(){
-  weights=joints.map(([cx,cy,rx,ry])=>{
-   const map=new Float32Array(96*96);
-   for(let y=0;y<96;y++)for(let x=0;x<96;x++){
-    const r=Math.max(0,1-((x-cx)/rx)**2-((y-cy)/ry)**2);
-    map[y*96+x]=r*r*(3-2*r)
-   }
-   return map
-  })
  }
  sprite.pose=(time,active=true,charging=false)=>{
   if(!pixels)return;
   const tick=active?Math.floor(time/80):-1;
   if(previous===tick)return;
   previous=tick;
-  if(!active){output.set(pixels);brush.putImageData(frame,0,0);return}
+  if(!active){brush.putImageData(original,0,0);return}
   if(name==='Conkeldurr'){
    pillarPose(pixels,output,tick);
    brush.putImageData(frame,0,0);
    return
   }
-  if(!weights)prepareWeights();
-  const phase=tick*.21*speed;
-  const {dx,dy,breath,beat}=idleMotion(cycle,tick);
-  const offsets=joints.map(([,,,,dx,dy,lag],i)=>{
-   const frequency=boss&&i<2?1:1+i*.07;
-   const wing=cycle[0]==='wing'&&(type==='Bug'||(type==='Flying'&&i<2)||(type==='Fire'&&i<2)||(type==='Dark'&&i===3));
-   const wave=(wing?Math.cos(beat):Math.sin(phase*frequency+lag))*(charging?1.06:.88);
-   return [dx*wave,dy*wave]
-  });
-  // Inverse sampling on the native pixel grid keeps outlines free of holes.
-  for(let y=0;y<96;y++){
-   const aboveFeet=Math.min(1,Math.max(0,(ground-y)/Math.max(1,(ground-top)*.65)));
-   const shift=dx*(cycle[0]==='guard'?aboveFeet:1);
-   const rise=dy+breath*aboveFeet;
-   for(let x=0;x<96;x++){
-   const index=y*96+x;
-   let u=x-shift,v=y-rise;
-   for(let j=0;j<weights.length;j++){
-    const weight=weights[j][index];
-    u-=weight*offsets[j][0];
-    v-=weight*offsets[j][1]
-   }
-   u=Math.round(u);v=Math.round(v);
-   output[index]=u<0||v<0||u>=96||v>=96?0:pixels[v*96+u]
-   }
+  const {dx,dy,beat}=idleMotion(cycle,tick);
+  let x=Math.round(dx),y=Math.round(dy);
+  const sway=Math.sin(beat),up=(1-Math.cos(beat))/2;
+  // Poses move the whole body in pixel steps. Distinct beats keep heavy
+  // stances, quick hops and flight from sharing a single bounce.
+  if(cycle[0]==='guard')y=-Math.round(up);
+  if(cycle[0]==='sleep')y=-Math.round(up);
+  switch(name){
+   case 'Rowlet': // curious pause, then a pair of little hops
+    x=Math.round(2*sway);y=-Math.round((sway>0?5:2)*sway*sway);break;
+   case 'Dartrix':x=Math.round(2*up);y=-Math.round(2*Math.max(0,sway));break;
+   case 'Decidueye':x=-Math.round(3*up**3);y=Math.round(up**3);break;
+   case 'Pidgeotto':y=Math.max(y,-1);break;
+   case 'Gurdurr':x=Math.round(sway);y=Math.round(2*up);break;
+   case 'Slakoth':case 'Slaking':x=0;y=-Math.round(up**2);break;
+   case 'Swinub':x=-Math.round(3*Math.max(0,Math.sin(beat*2)));break;
+   case 'Metapod':x=Math.round(sway);y=-Math.round(2*up**4);break;
+   case 'Giratina':x=0;y=-Math.round(2*up);break;
   }
-  brush.putImageData(frame,0,0);
+  if(hinges[name])turnParts(pixels,output,hinges[name],beat);
+  else output.set(pixels);
+  brush.clearRect(0,0,96,96);
+  brush.putImageData(frame,x,y);
+  const phase=tick*.21*speed;
+  const offsets=joints.map(()=>[x,y]);
   if(boss)giratinaAura(brush,phase,offsets,charging);
   else companionAccents(brush,type,form,phase,joints,offsets,charging)
  };

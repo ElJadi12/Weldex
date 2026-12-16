@@ -525,8 +525,7 @@ function attackPose(type,ms,practice=false){
   y=-(kind==='pulse'||kind==='orb'?12:5)*thrust;
   angle+=12*kick+4*thrust
  }
- const squash=.13*charge+(kind==='quake' ? .16*Math.sin(Math.PI*clamp((ms-390)/200)):0);
- return 'translate('+direction*x+'%,'+y+'%) rotate('+direction*angle+'deg) scale('+(1+squash)+','+(1-squash)+')'
+ return 'translate('+direction*x+'%,'+y+'%) rotate('+direction*angle+'deg)'
 }
 
 async function playMove(panel,preview=false){
