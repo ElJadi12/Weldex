@@ -1498,3 +1498,97 @@ function drawStats(){
 }
 $('openStats').onclick=()=>{drawStats();$('stats').showModal();$('stats').scrollTop=0};
 $('statsPeriod').onchange=drawStats;
+
+// The dashboard reuses the live quest list and dialogs, including their event handlers.
+;(()=>{
+ const root=$('app'),board=root.querySelector('.board'),log=$('quests').parentElement;
+ const translations=[];
+ function caption(el,en,es){
+  const refresh=()=>el.textContent=langPair(en,es);
+  translations.push(refresh);refresh();return el
+ }
+ function block(tag,host,cls){const el=node(tag,'',host);el.className=cls;return el}
+ const glyphs={
+ home:'M3 10 12 3l9 7v10H15v-7H9v7H3Z',
+ tasks:'M9 5H4v16h16V5h-5M9 3h6v4H9zM8 14l3 3 5-6',
+ focus:'M10 2h4M12 6a8 8 0 1 0 .01 0M12 10v4l3 1',
+ progress:'M4 20V10h3v10zM11 20V4h3v16zM18 20V8h3v12z',
+ more:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+ dex:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M2 12h7m6 0h7M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+ trophy:'M7 3h10v6a5 5 0 0 1-10 0zM7 5H3q0 7 5 7m9-7h4q0 7-5 7M12 14v6m-5 1h10',
+ settings:'M3 7h6m4 0h8M3 17h11m4 0h3M9 5h4v4H9zM14 15h4v4h-4z',
+ star:'M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z'
+ };
+ function link(host,key,en,es,fn){
+  const b=block('button',host,'hubLink');b.type='button';
+  b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+glyphs[key]+'"/></svg>';
+  caption(node('span','',b),en,es);b.onclick=fn;return b
+ }
+ const toggle=block('button',$('settings'),'layoutToggle');toggle.type='button';
+ $('lookPanel').before(toggle);
+ const rail=block('nav',root,'hubRail'),mast=block('section',root,'hubMast');
+ const title=block('div',mast,'hubTitle'),date=block('small',title,'hubDate'),heading=block('h1',title,'hubHeading');
+ heading.tabIndex=-1;
+ const shortcuts=block('div',mast,'hubShortcuts');
+ const views=block('section',root,'hubViews'),summary=block('div',views,'hubSummary'),tools=block('div',views,'hubTools');
+ const pages={},show=id=>$(id).showModal();
+ function go(key){
+  root.dataset.page=key;
+  for(const [id,b] of Object.entries(pages)){
+   if(id===key)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')
+  }
+  update();window.scrollTo(0,0);heading.focus({preventScroll:true})
+ }
+ pages.home=link(rail,'home','Home','Inicio',()=>go('home'));
+ pages.tasks=link(rail,'tasks','Tasks','Tareas',()=>go('tasks'));
+ link(rail,'focus','Focus','Focus',()=>show('clock'));
+ pages.progress=link(rail,'progress','Progress','Progreso',()=>go('progress'));
+ pages.more=link(rail,'more','Menu','Menú',()=>go('more'));
+ const extras=[
+ ['dex','Pokédex','Pokédex',()=>show('dex')],
+ ['trophy','Ranking','Ranking',()=>$('openRanking').click()],
+ ['star','Achievements','Logros',()=>show('badges')],
+ ['settings','Settings','Ajustes',()=>show('settings')]];
+ extras.forEach(args=>link(rail,...args));
+ link(shortcuts,...extras[0]);link(shortcuts,...extras[3]);
+ const metrics=[['Pending','Pendientes','tasks'],['Completed','Completadas','tasks'],['Total XP','XP total','progress']].map(([en,es,page])=>{
+  const b=block('button',summary,'hubMetric');b.type='button';b.onclick=()=>go(page);
+  caption(node('span','',b),en,es);return node('strong','',b)
+ });
+ function tool(scope,...args){link(tools,...args).dataset.scope=scope}
+ tool('progress','progress','Statistics','Estadísticas',()=>$('openStats').click());
+ tool('progress',...extras[1]);tool('progress',...extras[2]);
+ tool('more',...extras[0]);tool('more','star','Evolutions','Evoluciones',()=>$('openGallery').click());
+ tool('more','tasks','Class board','Tablón del curso',()=>$('openClass').click());
+ tool('more',...extras[3]);tool('more','trophy','Ranking','Ranking',()=>$('openRanking').click());
+ tool('more','focus','Focus','Focus',()=>show('clock'));
+ const jump=link(log,'tasks','All tasks','Todas las tareas',()=>go('tasks'));
+ jump.classList.add('hubJump');log.prepend(jump);
+ const quick=block('div',board,'hubQuick');board.querySelector('.passiveCard').after(quick);
+ link(quick,'tasks','Class board','Tablón del curso',()=>$('openClass').click());
+ link(quick,'focus','Start focus','Concentración',()=>show('clock'));
+ link(quick,...extras[1]);
+ function update(){
+  const page=root.dataset.page||'home';
+  const hub=root.classList.contains('hub');
+  toggle.textContent=hub?langPair('Use previous layout','Usar distribución anterior'):langPair('Use new layout','Usar nueva distribución');
+  rail.setAttribute('aria-label',langPair('Navigation','Navegación'));
+  date.textContent=new Intl.DateTimeFormat(language==='es'?'es-DO':'en-US',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
+  heading.textContent=page==='home'?langPair('Hello, ','Hola, ')+account.name:pages[page].textContent;
+  metrics[0].textContent=quests.filter(q=>!q.done).length;
+  metrics[1].textContent=$('count').textContent;metrics[2].textContent=$('total').textContent;
+  if(hub&&!quests.length)$('quests').textContent=langPair('No tasks yet.','Todavía no hay tareas.');
+ }
+ function layout(on){
+  root.classList.toggle('hub',on);root.dataset.page='home';
+  for(const [id,b] of Object.entries(pages))if(id==='home')b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  update()
+ }
+ layout(profileStore.getItem('sq-layout')!=='original');
+ toggle.onclick=()=>{
+  const on=!root.classList.contains('hub');layout(on);
+  profileStore.setItem('sq-layout',on?'hub':'original');render();$('settings').close();window.scrollTo(0,0)
+ };
+ $('language').addEventListener('change',()=>{translations.forEach(fn=>fn());update()});
+ new MutationObserver(update).observe($('total'),{childList:true});
+})();

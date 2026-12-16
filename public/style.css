@@ -676,3 +676,105 @@ html[data-look] #app :is(#gallery,#settings) button[aria-pressed=true]:not([data
 html[data-look] #app{--m-mint:var(--mint);--m-muted:var(--muted);--m-ink:var(--ink);--m-line:var(--edge);--m-panel:var(--panel)}
 html[data-look] #app #stats{--statBar:var(--glow);--statText:var(--mint)}
 html[data-look] #app #stats .statTrack>div{background:linear-gradient(var(--mint),var(--glow))}
+
+/* Dashboard navigation. The original page remains available in Settings. */
+#app:not(.hub) :is(.hubRail,.hubViews,.hubMast,.hubQuick,.hubJump),#app.hub>header nav{display:none}
+#app #settings .layoutToggle{width:100%;margin:2px 0 5px}
+#app.hub{display:flex;flex-direction:column;max-width:1440px;margin:auto;padding:20px 32px 60px 252px;gap:18px;min-height:100vh}
+#app.hub>header{margin:0;order:-6;min-height:38px}
+#app.hub>header .brand{position:fixed;top:32px;left:24px;margin:0;z-index:43}
+#app.hub>header .brand img{width:168px}
+#app.hub #localClock{margin-left:auto}
+#app.hub #focusBar{order:-5;margin:0 auto}
+#app.hub .hubRail{position:fixed;inset:0 auto 0 0;width:218px;display:flex;flex-direction:column;align-items:stretch;background:var(--panel);border-right:1px solid var(--edge);gap:6px;padding:110px 15px 20px;z-index:41;overflow-y:auto}
+#app.hub button.hubLink{display:flex;align-items:center;gap:12px;min-width:0;padding:13px 14px;font:650 15px/1.25 system-ui;border:1px solid transparent;background:transparent;color:var(--muted);box-shadow:none;text-align:left}
+#app.hub .hubLink svg{flex:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app.hub .hubLink[aria-current],#app.hub .hubLink:hover{color:var(--mint);background:color-mix(in srgb,var(--glow) 13%,var(--panel))}
+#app.hub .hubRail button:nth-child(6){margin-top:18px;border-top:1px solid var(--edge)}
+#app.hub .hubRail button:last-child{margin-top:auto}
+#app.hub .hubMast{display:flex;align-items:center;gap:12px;justify-content:space-between;order:-4}
+.hubTitle{min-width:0}
+.hubHeading{font:800 clamp(26px,3vw,39px)/1.15 system-ui;letter-spacing:-.045em;margin:4px 0 0;overflow-wrap:anywhere;outline:none}
+.hubDate{color:var(--mint);font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.09em}
+.hubShortcuts,.hubQuick,.hubSummary,.hubTools{display:flex;gap:10px}
+#app.hub .hubShortcuts button{background:var(--raised);color:var(--ink);padding:11px}
+#app.hub .hubShortcuts span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#app.hub .hubViews{order:-3}
+#app.hub .hubMetric{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:4px;background:var(--panel);color:var(--muted);padding:14px 18px;font:600 14px system-ui;border-radius:var(--curve,15px)}
+#app.hub .hubMetric strong{font:800 24px system-ui;color:var(--mint);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#app.hub .hubMetric:first-child strong{color:#ffca81}
+.lightTheme #app.hub .hubMetric:first-child strong{color:#955217}
+#app.hub .desktop{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,31%);gap:18px;order:0}
+#app.hub .board{display:flex;flex-direction:column;gap:14px;animation:none}
+#app.hub .board>:not(dialog){order:0;margin:0}
+#app.hub .board .paper,#app.hub .weekly{margin:0}
+#app.hub .hubQuick button,#app.hub .hubTools button{flex:1;justify-content:center;background:var(--raised);color:var(--ink);border-color:var(--edge);font-size:14px;padding:13px 6px;gap:7px}
+#app.hub .hubQuick button:first-child{background:var(--action,#85e4cc);color:#112e37}
+#app.hub .hubTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#app.hub .hubTools button{min-height:112px;flex-direction:column;gap:12px}
+#app.hub .hubTools svg{width:30px;height:30px;color:var(--mint)}
+#app.hub .hubJump{float:right;padding:4px 0 6px 6px;font-size:13px;color:var(--mint)}
+#app.hub .hubJump svg{display:none}
+#app.hub .sessionLine{order:1;margin:0;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+#app.hub #syncError:empty{display:none}
+#app.hub:not([data-page=more]) .sessionLine>:not(#syncError),#app.hub:not([data-page=more]) .sessionLine:has(#syncError:empty),
+#app.hub:not([data-page=home]) :is(#scene,.passiveCard,.hubQuick,.hubJump),
+#app.hub:not([data-page=tasks]) :is(.ownerTools,.classStrip),
+#app.hub[data-page=tasks] :is(.desktop>.board+div,.hubViews),
+#app.hub[data-page=more] :is(.desktop>.board+div,.hubSummary),
+#app.hub:is([data-page=more],[data-page=progress]) .board>.paper,
+#app.hub:is([data-page=home],[data-page=tasks]) .hubTools,
+#app.hub[data-page=more] [data-scope=progress],#app.hub[data-page=progress] [data-scope=more]{display:none}
+#app.hub:is([data-page=progress],[data-page=tasks]) .desktop{grid-template-columns:minmax(0,1fr)}
+#app.hub[data-page=tasks] .classStrip{order:-2;background:var(--panel);border:1px solid var(--edge);padding:16px;border-radius:var(--curve,16px)}
+#app.hub[data-page=progress] .hubTools{margin-top:14px}
+#app.hub[data-page=progress] #week{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px}
+#app.hub[data-page=progress] #week>div{margin:10px 0}
+#app.hub[data-page=home] .paper:not(.weekly) #left{float:none;display:block}
+@media(min-width:961px){
+ #app.hub>header{position:absolute;top:22px;right:max(32px,calc((100vw - 1440px)/2 + 32px))}
+ #app.hub .hubShortcuts{display:none}
+ #app.hub .hubTitle{max-width:calc(100% - 155px)}
+ #app.hub .weekly{position:sticky;top:16px}
+}
+@media(max-width:1120px){#app.hub .desktop{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:960px){
+ #app.hub{padding:14px clamp(12px,4vw,28px) calc(94px + env(safe-area-inset-bottom));gap:14px}
+ #app.hub>header .brand{position:static;z-index:auto}
+ #app.hub>header .brand img{width:clamp(124px,38vw,166px)}
+ #app.hub .hubRail{inset:auto 0 0;width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:0;border-top:1px solid var(--edge);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 25px #06152616}
+ #app.hub .hubRail button:nth-child(n+6){display:none}
+ #app.hub .hubRail button{flex-direction:column;gap:5px;font-size:clamp(10px,2.8vw,13px);padding:9px 0}
+ #app.hub .hubRail svg{width:22px;height:22px}
+ #app.hub .hubQuick button{flex-direction:column;font-size:clamp(11px,3vw,14px);text-align:center}
+ #app.hub .hubMetric{flex-direction:column-reverse;align-items:flex-start;padding:10px;font-size:clamp(10px,2.8vw,13px)}
+ #app.hub .hubMetric strong{font-size:20px}
+ #app.hub .hubSummary,#app.hub .hubQuick,.hubShortcuts{gap:6px}
+ #app.hub .hubDate{font-size:10px;letter-spacing:.045em}
+ #app.hub .hubTools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app.hub .hubShortcuts button{padding:9px}
+ #app.hub #toast{bottom:calc(90px + env(safe-area-inset-bottom))}
+ #app.hub #logout{padding:10px}
+}
+@media(min-width:820px){
+ #gate:not([hidden]){width:min(94%,980px);max-width:none;display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:auto auto 1fr;column-gap:44px;padding:38px;margin:clamp(30px,9vh,120px) auto;align-items:start}
+ #gate .gateTop{grid-column:1;grid-row:1}
+ #gate #intro{grid-column:1;grid-row:2;font:750 clamp(24px,2.6vw,34px)/1.16 system-ui;letter-spacing:-.035em;margin:32px 0 20px}
+ #gate .loginArt{grid-column:1;grid-row:3;align-self:stretch;min-height:210px;position:relative;margin:0}
+ #gate #loginScene{position:absolute;width:100%;height:100%;object-fit:cover;object-position:65% center}
+ #gate #authTitle{grid-column:2;grid-row:1/3;align-self:start;margin:5px 0}
+ #gate #signin{grid-column:2;grid-row:1/4;margin-top:48px;min-width:0}
+}
+@media(max-width:819px){
+ #gate:not([hidden]){display:flex;flex-direction:column}
+ #gate .loginArt{order:-1;margin:-2px 0 14px}
+ #gate #authTitle{margin:6px 0 8px}
+ #gate #intro{font-weight:600}
+}
+/* Keep the board dialogs available even outside the Tasks view. */
+#app.hub:is([data-page=more],[data-page=progress]) .board{display:contents}
+#app.hub[data-page=more] .desktop{display:contents}
+#app.hub .hubRail button:focus-visible{outline-offset:-3px}
+#app.hub[data-page=tasks] .ownerTools{margin-top:0}
+#app.hub[data-page=more] #logout{background:var(--raised);margin-left:auto;color:var(--ink)}
+@media(max-width:380px){#app.hub .hubMetric{padding:8px 5px}#app.hub .hubHeading{font-size:22px}}

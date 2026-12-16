@@ -171,7 +171,8 @@ export async function handle(request,db,env){
   await stmt('INSERT INTO progress(account_id,field,value) VALUES(?,?,?) ON CONFLICT(account_id,field) DO UPDATE SET value=max(progress.value,excluded.value)',uid,field,value).run();
   return reply({ok:true})
  }
- const allowed=['sq-starter','sq-theme','sq-look','sq-language','sq-motion','sq-focus-xp','sq-focus-sessions','sq-focus-duration','sq-focus-minutes'];
+ const allowed=['sq-starter','sq-theme','sq-look','sq-layout','sq-language','sq-motion','sq-focus-xp','sq-focus-sessions','sq-focus-duration','sq-focus-minutes'];
+ if(field==='sq-layout'&&!['hub','original'].includes(value))return fail('invalid');
  if(field==='sq-look'&&!['classic','arcade','aurora','zen'].includes(value))return fail('invalid');
  if(field==='sq-focus-duration'&&!(/^[1-9]\d{0,3}$/.test(value)&&Number(value)<=1440))return fail('invalid');
  if(field==='sq-focus-minutes'&&!/^\d{1,10}$/.test(value))return fail('invalid');
