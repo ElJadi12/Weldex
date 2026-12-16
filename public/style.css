@@ -678,7 +678,7 @@ html[data-look] #app #stats{--statBar:var(--glow);--statText:var(--mint)}
 html[data-look] #app #stats .statTrack>div{background:linear-gradient(var(--mint),var(--glow))}
 
 /* Dashboard navigation. The original page remains available in Settings. */
-#app:not(.hub) :is(.hubRail,.hubViews,.hubMast,.hubQuick,.hubJump),#app.hub>header nav{display:none}
+#app:not(.hub) :is(.hubRail,.hubViews,.hubMast,.hubJump),#app.hub>header nav{display:none}
 #app #settings .layoutToggle{width:100%;margin:2px 0 5px}
 #app.hub{display:flex;flex-direction:column;max-width:1440px;margin:auto;padding:20px 32px 60px 252px;gap:18px;min-height:100vh}
 #app.hub>header{margin:0;order:-6;min-height:38px}
@@ -690,15 +690,11 @@ html[data-look] #app #stats .statTrack>div{background:linear-gradient(var(--mint
 #app.hub button.hubLink{display:flex;align-items:center;gap:12px;min-width:0;padding:13px 14px;font:650 15px/1.25 system-ui;border:1px solid transparent;background:transparent;color:var(--muted);box-shadow:none;text-align:left}
 #app.hub .hubLink svg{flex:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #app.hub .hubLink[aria-current],#app.hub .hubLink:hover{color:var(--mint);background:color-mix(in srgb,var(--glow) 13%,var(--panel))}
-#app.hub .hubRail button:nth-child(6){margin-top:18px;border-top:1px solid var(--edge)}
-#app.hub .hubRail button:last-child{margin-top:auto}
 #app.hub .hubMast{display:flex;align-items:center;gap:12px;justify-content:space-between;order:-4}
 .hubTitle{min-width:0}
 .hubHeading{font:800 clamp(26px,3vw,39px)/1.15 system-ui;letter-spacing:-.045em;margin:4px 0 0;overflow-wrap:anywhere;outline:none}
 .hubDate{color:var(--mint);font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.09em}
-.hubShortcuts,.hubQuick,.hubSummary,.hubTools{display:flex;gap:10px}
-#app.hub .hubShortcuts button{background:var(--raised);color:var(--ink);padding:11px}
-#app.hub .hubShortcuts span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.hubSummary,.hubTools{display:flex;gap:10px}
 #app.hub .hubViews{order:-3}
 #app.hub .hubMetric{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:4px;background:var(--panel);color:var(--muted);padding:14px 18px;font:600 14px system-ui;border-radius:var(--curve,15px)}
 #app.hub .hubMetric strong{font:800 24px system-ui;color:var(--mint);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -708,8 +704,7 @@ html[data-look] #app #stats .statTrack>div{background:linear-gradient(var(--mint
 #app.hub .board{display:flex;flex-direction:column;gap:14px;animation:none}
 #app.hub .board>:not(dialog){order:0;margin:0}
 #app.hub .board .paper,#app.hub .weekly{margin:0}
-#app.hub .hubQuick button,#app.hub .hubTools button{flex:1;justify-content:center;background:var(--raised);color:var(--ink);border-color:var(--edge);font-size:14px;padding:13px 6px;gap:7px}
-#app.hub .hubQuick button:first-child{background:var(--action,#85e4cc);color:#112e37}
+#app.hub .hubTools button{flex:1;justify-content:center;background:var(--raised);color:var(--ink);border-color:var(--edge);font-size:14px;padding:13px 6px;gap:7px}
 #app.hub .hubTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #app.hub .hubTools button{min-height:112px;flex-direction:column;gap:12px}
 #app.hub .hubTools svg{width:30px;height:30px;color:var(--mint)}
@@ -718,7 +713,7 @@ html[data-look] #app #stats .statTrack>div{background:linear-gradient(var(--mint
 #app.hub .sessionLine{order:1;margin:0;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
 #app.hub #syncError:empty{display:none}
 #app.hub:not([data-page=more]) .sessionLine>:not(#syncError),#app.hub:not([data-page=more]) .sessionLine:has(#syncError:empty),
-#app.hub:not([data-page=home]) :is(#scene,.passiveCard,.hubQuick,.hubJump),
+#app.hub:not([data-page=home]) :is(#scene,.passiveCard,.hubJump),
 #app.hub:not([data-page=tasks]) :is(.ownerTools,.classStrip),
 #app.hub[data-page=tasks] :is(.desktop>.board+div,.hubViews),
 #app.hub[data-page=more] :is(.desktop>.board+div,.hubSummary),
@@ -733,7 +728,6 @@ html[data-look] #app #stats .statTrack>div{background:linear-gradient(var(--mint
 #app.hub[data-page=home] .paper:not(.weekly) #left{float:none;display:block}
 @media(min-width:961px){
  #app.hub>header{position:absolute;top:22px;right:max(32px,calc((100vw - 1440px)/2 + 32px))}
- #app.hub .hubShortcuts{display:none}
  #app.hub .hubTitle{max-width:calc(100% - 155px)}
  #app.hub .weekly{position:sticky;top:16px}
 }
@@ -743,16 +737,13 @@ html[data-look] #app #stats .statTrack>div{background:linear-gradient(var(--mint
  #app.hub>header .brand{position:static;z-index:auto}
  #app.hub>header .brand img{width:clamp(124px,38vw,166px)}
  #app.hub .hubRail{inset:auto 0 0;width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:0;border-top:1px solid var(--edge);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 25px #06152616}
- #app.hub .hubRail button:nth-child(n+6){display:none}
  #app.hub .hubRail button{flex-direction:column;gap:5px;font-size:clamp(10px,2.8vw,13px);padding:9px 0}
  #app.hub .hubRail svg{width:22px;height:22px}
- #app.hub .hubQuick button{flex-direction:column;font-size:clamp(11px,3vw,14px);text-align:center}
  #app.hub .hubMetric{flex-direction:column-reverse;align-items:flex-start;padding:10px;font-size:clamp(10px,2.8vw,13px)}
  #app.hub .hubMetric strong{font-size:20px}
- #app.hub .hubSummary,#app.hub .hubQuick,.hubShortcuts{gap:6px}
+ #app.hub .hubSummary{gap:6px}
  #app.hub .hubDate{font-size:10px;letter-spacing:.045em}
  #app.hub .hubTools{grid-template-columns:repeat(2,minmax(0,1fr))}
- #app.hub .hubShortcuts button{padding:9px}
  #app.hub #toast{bottom:calc(90px + env(safe-area-inset-bottom))}
  #app.hub #logout{padding:10px}
 }
@@ -782,11 +773,9 @@ html[data-look] #app #stats .statTrack>div{background:linear-gradient(var(--mint
 /* Keep the dashboard navigation independent of the legacy phone bar. */
 #app.hub button.hubJump{float:right;padding:4px 6px;color:var(--mint);font-size:13px;min-height:36px}
 #app.hub .hubRail button span{white-space:nowrap}
-#app.hub .hubQuick button{overflow-wrap:normal}
 #app.hub .hubSummary button{font-family:system-ui}
 @media(max-width:600px){
  #app.hub .hubRail button{font-family:system-ui;box-shadow:none;border-color:transparent}
- #app.hub .hubQuick button{font-family:system-ui}
  #app.hub .hubRail{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
  #app.hub #scene .hud{line-height:1.2}
 }
@@ -797,4 +786,21 @@ html[data-look] #app #stats .statTrack>div{background:linear-gradient(var(--mint
 @media(max-width:960px){
  #app.hub[data-page=progress] .hubTools button:first-child{grid-column:1/-1;min-height:68px;flex-direction:row}
  #app.hub .hubRail{gap:2px}
+}
+
+/* Home keeps the partner and the live task list. Progress owns weekly totals. */
+.hubPartner{display:contents}
+#app.hub[data-page=home] :is(.hubViews,.desktop>.board+div){display:none}
+#app.hub[data-page=home] .desktop{grid-template-columns:minmax(0,1fr)}
+#app.hub[data-page=home] .hubPartner{display:flex;flex-direction:column;gap:12px;min-width:0}
+#app.hub .hubPartner .passiveCard{margin:0}
+#app.hub[data-page=home] .board>.paper{min-width:0}
+#app.hub[data-page=home] .board{align-items:stretch}
+@media(min-width:1080px){
+ #app.hub[data-page=home] .board{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:22px}
+ #app.hub[data-page=home] .hubPartner{position:sticky;top:70px}
+ #app.hub[data-page=home] #scene #say{max-width:50%;font-size:13px}
+ #app.hub[data-page=home] #scene #pet{width:32%;right:6%}
+ #app.hub[data-page=home] #scene .hud{width:50%;padding:10px}
+ #app.hub[data-page=home] #ridge{min-height:275px}
 }

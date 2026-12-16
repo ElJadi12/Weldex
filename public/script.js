@@ -1529,7 +1529,9 @@ $('statsPeriod').onchange=drawStats;
  const rail=block('nav',root,'hubRail'),mast=block('section',root,'hubMast');
  const title=block('div',mast,'hubTitle'),date=block('small',title,'hubDate'),heading=block('h1',title,'hubHeading');
  heading.tabIndex=-1;
- const shortcuts=block('div',mast,'hubShortcuts');
+ const partner=block('div',board,'hubPartner');
+ board.prepend(partner);
+ partner.append($('scene'),board.querySelector('.passiveCard'));
  const views=block('section',root,'hubViews'),summary=block('div',views,'hubSummary'),tools=block('div',views,'hubTools');
  const pages={},show=id=>$(id).showModal();
  function go(key){
@@ -1549,8 +1551,7 @@ $('statsPeriod').onchange=drawStats;
  ['trophy','Ranking','Ranking',()=>$('openRanking').click()],
  ['star','Achievements','Logros',()=>show('badges')],
  ['settings','Settings','Ajustes',()=>show('settings')]];
- extras.forEach(args=>link(rail,...args));
- link(shortcuts,...extras[0]);link(shortcuts,...extras[3]);
+
  const metrics=[['Pending','Pendientes','tasks'],['Completed','Completadas','tasks'],['Total XP','XP total','progress']].map(([en,es,page])=>{
   const b=block('button',summary,'hubMetric');b.type='button';b.onclick=()=>go(page);
   caption(node('span','',b),en,es);return node('strong','',b)
@@ -1561,13 +1562,9 @@ $('statsPeriod').onchange=drawStats;
  tool('more',...extras[0]);tool('more','star','Evolutions','Evoluciones',()=>$('openGallery').click());
  tool('more','tasks','Class board','Tablón del curso',()=>$('openClass').click());
  tool('more',...extras[3]);tool('more','trophy','Ranking','Ranking',()=>$('openRanking').click());
- tool('more','focus','Focus','Focus',()=>show('clock'));
+ tool('more',...extras[2]);
  const jump=link(log,'tasks','View all','Ver todas',()=>go('tasks'));
  jump.classList.add('hubJump');log.prepend(jump);
- const quick=block('div',board,'hubQuick');board.querySelector('.passiveCard').after(quick);
- link(quick,'tasks','Class board','Tablón del curso',()=>$('openClass').click());
- link(quick,'focus','Focus','Focus',()=>show('clock'));
- link(quick,...extras[1]);
  function update(){
   const page=root.dataset.page||'home';
   const hub=root.classList.contains('hub');
