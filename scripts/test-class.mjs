@@ -44,6 +44,12 @@ for(const [who,name] of [[friend,'Tester'],[other,'Other']]){
 await req(friend,'arrivals',{},403);
 assert.equal((await req(jadiel,'arrivals')).events.length,2);
 await req(friend,'save',{account:friend.id,field:'sq-starter',value:'Dratini'});
+const evoField={account:friend.id,field:'sq-evo-147'};
+for(const value of ['1','2','1'])await req(friend,'save',{...evoField,value});
+await req(other,'save',{...evoField,value:'2'},400);
+await req(friend,'save',{...evoField,value:'3'},400);
+assert.equal((await req(friend,'me')).profile[evoField.field],'2');
+assert.equal((await req(other,'me')).profile[evoField.field],undefined);
 for(let i=0;i<2;i++)await req(friend,'check',{id,checked:true,version:1});
 assert.equal((await req(friend,'read')).me.points,50);assert.equal((await req(other,'read')).me.points,0);
 await req(friend,'logout');await req(friend,'read',{},401);

@@ -114,6 +114,18 @@ function drawWeek(days){
  return extra
 }
 function stage(xp){return xp>=7800?2:xp>=2800?1:0}
+// One high-water mark per starter, independent of previews and animation settings.
+const evolutionBook=roster.map(row=>{
+ const value=Number(profileStore.getItem('sq-evo-'+row.numbers[0]));
+ return value===1||value===2?value:0
+});
+function recordEvolution(xp){
+ if(!hasStarter)return;
+ const form=stage(xp);
+ if(form<=evolutionBook[family])return;
+ evolutionBook[family]=form;
+ profileStore.setItem('sq-evo-'+roster[family].numbers[0],String(form))
+}
 function drawDex(xp){
  const active=stage(xp);
  $('dexList').replaceChildren();
@@ -177,7 +189,7 @@ function render() {
   // Calculate XP from completed quests to prevent duplicate rewards.
   const completed = quests.filter(q => q.done);
   const xp = earnedXP+focusXP+weeklyBonus()+completed.reduce((sum,q) => sum + q.xp + (q.perk?.xp||0), 0);
-  drawDex(xp);skillPanel(xp);
+  recordEvolution(xp);drawDex(xp);skillPanel(xp);
   $('level').textContent = `${tr('Level')} ${Math.floor(xp / 200) + 1}`;
   $('trainer').textContent=[tr('Rookie Trainer'),tr('Young Trainer'),tr('Elite Trainer'),tr('Dragon Master'),tr('Champion'),tr('Legendary Trainer')][[5,10,20,30,50].filter(n=>xp>=200*n).length];
   $('bar').value = xp % 200;
@@ -305,13 +317,12 @@ function badgeData(items,xp,focus){
   if(!grouped.has(id))grouped.set(id,[]);
   grouped.get(id).push(q)
  }
- let total=0,boss=0,hard=0,early=0,photo=0;
+ let total=0,boss=0,hard=0,early=0;
  for(const rows of grouped.values()){
   if(!rows.every(q=>q.done))continue;
   total++;
   const q=rows[0],date=rows.map(r=>r.finished||'').sort().pop();
   if(q.boss)boss++;
-  if(q.group)photo++;
   if(q.rank==='Hard'||(!q.rank&&q.xp===100))hard++;
   if(!date)continue;
   if(q.due&&date<q.due)early++;
@@ -327,14 +338,20 @@ function badgeData(items,xp,focus){
  series('✎',tasks,pick('Completed assignments','Tareas completas'),total,[1,5,25,100],['First Quest','Quest Master','On a Roll','Century Club'],['Primera misión','Maestro de misiones','En marcha','Club de los cien']);
  series('◆',challenge,pick('Hard assignments','Tareas difíciles'),hard,[1,10],['First Ultra Ball','Ultra Expert'],['Primera Ultra Ball','Experto Ultra']);
  series('◷',challenge,pick('Finished before the due date','Tareas terminadas antes del plazo'),early,[5],['Ahead of Time'],['Con tiempo de sobra']);
- series('▣',challenge,pick('Completed photo plans','Planes de foto completados'),photo,[3],['Snapshot'],['Instantánea']);
  series('☀',rhythm,pick('Best day • tasks','Mejor día • tareas'),Math.max(0,...dates.values()),[3,5],['Hat Trick','High Five'],['Triplete','Choca esos cinco']);
  series('▤',rhythm,pick('Best week • Mon–Sun','Mejor semana • lun–dom'),Math.max(0,...weeks.values()),[5,10],['Strong Week','Perfect Ten'],['Semana destacada','Diez de diez']);
  series('⚔',battle,pick('Bosses defeated','Jefes derrotados'),boss,[1,5,10,25],['First Victory','Boss Hunter','Elite Fighter','Final Boss'],['Primera victoria','Cazajefes','Luchador de élite','Jefe final']);
  series('◴',training,pick('Completed sessions','Sesiones completas'),focus,[1,5],['In the Zone','Sharp Mind'],['Enfocado','Mente ágil']);
  series('◴',training,pick('Minutes focused','Minutos de concentración'),focusMinutes,[300,600],['Five Hours','Ten Hours'],['Cinco horas','Diez horas']);
  series('★',trainer,'XP',xp,[200],['Level Up'],['Subida de nivel']);
- series('★',trainer,pick('Trainer level','Nivel de entrenador'),level,[15,40,60],['First Evolution','Final Form','League Legend'],['Primera evolución','Forma final','Leyenda de la liga']);
+ series('★',trainer,pick('Trainer level','Nivel de entrenador'),level,[60],['League Legend'],['Leyenda de la liga']);
+ const evo=pick('Evolutions','Evoluciones');
+ const forms=evolutionBook.reduce((sum,n)=>sum+n,0);
+ series('★',evo,pick('Evolved partners','Compañeros evolucionados'),evolutionBook.filter(Boolean).length,[1],['First Evolution'],['Primera evolución']);
+ series('★',evo,pick('Final forms','Formas finales'),evolutionBook.filter(n=>n===2).length,[1],['Final Form'],['Forma final']);
+ series('★',evo,pick('Distinct evolved forms','Formas evolucionadas distintas'),forms,[3,6,12,24,36],
+  ['Evolution Trio','Six Stars','Evolution Researcher','Evolution Master','Complete Collection'],
+  ['Trío evolutivo','Seis estrellas','Investigador evolutivo','Maestro de evoluciones','Colección completa']);
  return rows
 }
 // Native 24px artwork. Keys stay constant across languages and filters.
@@ -381,9 +398,18 @@ function awardIcon(key){
    if(key==='Ultra Expert')star(16,1,gold);break;
   case 'Ahead of Time':
    dial(mint);rect(12,6,2,7,paper);rect(8,12,6,2,paper);check(14,15,gold);break;
-  case 'Snapshot':
-   rect(2,6,20,13,sky);rect(6,3,7,4,blue);rect(4,10,16,7,slate);
-   rect(8,8,9,10,ink);rect(10,10,5,6,blue);rect(11,10,2,2,paper);rect(18,7,3,2,gold);break;
+  case 'Evolution Trio':
+   gem(8,2,gold);gem(3,12,mint);gem(14,12,blue);break;
+  case 'Six Stars':
+   for(let i=0;i<6;i++){const a=i*Math.PI/3;star(9+Math.round(8*Math.cos(a)),9+Math.round(8*Math.sin(a)),i%2?gold:mint)}break;
+  case 'Evolution Researcher':
+   dial(sky);gem(9,9,purple);
+   for(let i=0;i<6;i++)rect(16+i,16+i,3,3,amber);break;
+  case 'Evolution Master':
+   crown();gem(9,10,mint);star(0,0,sky);star(17,0,sky);break;
+  case 'Complete Collection':
+   rect(2,5,20,15,amber);rect(3,6,18,12,paper);rect(11,6,2,13,slate);
+   gem(4,9,mint);gem(14,9,purple);star(8,1,gold);break;
   case 'Hat Trick':case 'High Five':
    for(let i=0;i<4;i++){rect(11,1+i*6,2,4,gold);rect(1+i*6,11,4,2,gold)}
    rect(6,6,12,12,gold);rect(8,18,8,2,amber);
@@ -536,7 +562,7 @@ families.forEach((line,i)=>{
  sprite.setAttribute('aria-hidden','true');
  b.append(sprite,name,type);
  b.onclick=()=>{
- tick();family=i;
+ tick();family=i;hasStarter=true;
  try{profileStore.setItem('sq-starter',line[0])}catch{}
  render();$('starter').close();react('hello')
  };
