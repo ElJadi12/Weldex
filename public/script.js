@@ -1035,6 +1035,7 @@ if(account.admin){
 }
 
 // The gallery owns its selection and animation clock independently of the account.
+const galleryRoster=[...roster,{names:['Giratina'],type:'Ghost',boss:true}];
 let galleryBack=false, galleryForm=0, galleryAnimation=null, galleryFrame=0;
 const galleryCanvas=$('galleryFx').getContext('2d');
 let galleryShot=null, nextGalleryAttack=0;
@@ -1052,7 +1053,7 @@ function galleryAction(){
  const now=performance.now();
  galleryShot=now;
  nextGalleryAttack=now+attackInterval;
- const type=roster[$('familySelect').selectedIndex].type;
+ const type=galleryRoster[$('familySelect').selectedIndex].type;
  galleryAnimation=practicePose($('galleryPose'),type,galleryBack)
 }
 function drawGallery(time){
@@ -1065,7 +1066,7 @@ function drawGallery(time){
   const ms=time-galleryShot;
   if(ms>=1240)galleryShot=null;
   else if(ms>=0){
-   const type=roster[$('familySelect').selectedIndex].type;
+   const type=galleryRoster[$('familySelect').selectedIndex].type;
    galleryCanvas.save();
    galleryCanvas.translate(galleryBack?13:307,11);
    galleryCanvas.scale(galleryBack?1:-1,.84);
@@ -1079,8 +1080,11 @@ function selectGalleryForm(index){
  stopGallery();
  galleryForm=index;
  const selected=$('familySelect').selectedIndex;
- const row=roster[selected];
- const art=movingPartner(selected,index,galleryBack);
+ const row=galleryRoster[selected];
+ const boss=selected===roster.length;
+ const art=boss?giratinaSprite(galleryBack,true):movingPartner(selected,index,galleryBack);
+ $('galleryEvolve').hidden=boss;
+ $('galleryForms').hidden=boss;
  $('galleryArena').classList.toggle('rearView',galleryBack);
  $('viewFront').setAttribute('aria-pressed',String(!galleryBack));
  $('viewBack').setAttribute('aria-pressed',String(galleryBack));
@@ -1099,10 +1103,10 @@ function selectGalleryForm(index){
  }
 }
 function selectGalleryFamily(index,form=0){
- const selected=(index+roster.length)%roster.length;
+ const selected=(index+galleryRoster.length)%galleryRoster.length;
  $('familySelect').selectedIndex=selected;
  $('galleryForms').replaceChildren();
- roster[selected].names.forEach((name,i)=>{
+ if(selected!==roster.length)galleryRoster[selected].names.forEach((name,i)=>{
   const button=node('button','',$('galleryForms'));
   const art=partner(selected,i);
   art.setAttribute('aria-hidden','true');
@@ -1123,7 +1127,7 @@ $('viewBack').onclick=()=>setGalleryView(true);
 $('openGallery').onclick=()=>{
  galleryBack=false;
  $('familySelect').replaceChildren();
- for(const row of roster)node('option',row.names[0],$('familySelect'));
+ for(const row of galleryRoster)node('option',row.names[0]+(row.boss?langPair(' · Boss',' · Jefe'):''),$('familySelect'));
  $('gallery').showModal();
  landscape(new Date().getHours()>=7&&new Date().getHours()<19,'gallerySky');
  selectGalleryFamily(family,stage(Number($('total').textContent)))
@@ -1133,6 +1137,7 @@ $('nextFamily').onclick=()=>selectGalleryFamily($('familySelect').selectedIndex+
 $('familySelect').onchange=()=>selectGalleryFamily($('familySelect').selectedIndex);
 $('galleryAttack').onclick=galleryAction;
 $('galleryEvolve').onclick=()=>{
+ if($('familySelect').selectedIndex===roster.length)return;
  const from=Math.min(galleryForm,1);
  showEvolution(from,from+1,true,$('familySelect').selectedIndex)
 };

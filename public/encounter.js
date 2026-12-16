@@ -433,68 +433,89 @@ function moveFrame(c,type,time,overlay=false){
  c.restore()
 }
 // Draw the last hit on the same 320 x 112 grid as the attack.
-// The platform stays fixed as the sprite falls through its surface.
+// Ground the defeat at the same 118 x 100 bounds as the living boss.
 function defeatFrame(ctx,enemy,elapsed){
- const clamp=n=>Math.min(1,Math.max(0,n));
- const ease=n=>n*n*(3-2*n);
- const x=243,y=85;
- const open=ease(clamp((elapsed-100)/380))*(1-ease(clamp((elapsed-1110)/390)));
- const drop=clamp((elapsed-425)/720);
- const recoil=Math.sin(Math.PI*clamp(elapsed/420));
- const radius=51*open;
- ctx.save();
- ctx.imageSmoothingEnabled=false;
- function ring(rx,ry,tint,front=false){
-  ctx.beginPath();
-  ctx.ellipse(x,y,rx,ry,0,0,front?Math.PI:2*Math.PI);
-  ctx.strokeStyle=tint;ctx.lineWidth=2;ctx.stroke()
+ const x=243,y=85,t=elapsed,tau=2*Math.PI;
+ const ramp=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
+ const ease=v=>v*v*(3-2*v);
+ const recoil=Math.sin(Math.PI*ramp(0,510));
+ const sink=ease(ramp(690,1530)),seal=ease(ramp(1500,1840));
+ const open=ease(ramp(180,700))*(1-seal),radius=54*open;
+ const image=enemy.querySelector('img');
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ function line(points,color,width=1){
+  ctx.beginPath();for(const [a,b] of points)ctx.lineTo(Math.round(a),Math.round(b));
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
+ }
+ function rim(r,color,front=false){
+  ctx.beginPath();ctx.ellipse(x,y,r,open*9,0,front?0:Math.PI,front?Math.PI:tau);
+  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke()
+ }
+ // The last impact pushes a wave out from the chest.
+ if(t<460){
+  const p=ramp(0,460);
+  ctx.globalAlpha=1-p;
+  for(let i=0;i<16;i++){
+   const a=i*tau/16,r=16+p*55;
+   line([r,r+13*(1-p)].map(d=>[x+d*Math.cos(a),46+d*Math.sin(a)]),i%2?'#fff1a0':'#e3c9ff',2)
+  }
+  ctx.globalAlpha=1
  }
  if(open>0){
-  ctx.shadowColor='#d68aff';ctx.shadowBlur=6;
-  ring(radius,8*open,'#a666ff');
-  ctx.fillStyle='#160d27';ctx.fill();
-  ctx.shadowBlur=0;
-  ring(radius*.83,5*open,'#5c398e')
+  const pool=ctx.createRadialGradient(x,y,0,x,y,Math.max(1,radius));
+  pool.addColorStop(0,'#07041b');pool.addColorStop(.8,'#351558');pool.addColorStop(1,'#be68ff');
+  ctx.fillStyle=pool;ctx.beginPath();ctx.ellipse(x,y,radius,open*9,0,0,tau);ctx.fill();
+  ctx.shadowBlur=5;ctx.shadowColor='#bf5eff';rim(radius,'#a560fa');ctx.shadowBlur=0;
+  for(let i=0;i<18;i++){
+   const a=i*2.4+t*.006,r=(1-(i*.618+t*.0016)%1)*radius;
+   ctx.fillStyle=i%2?'#e0a3ff':'#925cfc';
+   ctx.fillRect(Math.round(x+r*Math.cos(a)),Math.round(y+.16*r*Math.sin(a)),2,1)
+  }
  }
- if(drop<1&&enemy.width){
-  ctx.save();
-  ctx.beginPath();ctx.rect(0,0,320,y+1);ctx.clip();
-  const dx=12*recoil+Math.sin(elapsed*.042)*2*(1-drop);
-  const dy=89*drop*drop;
-  ctx.translate(Math.round(x+dx),Math.round(y+dy));
-  ctx.rotate(.12*recoil-.14*drop);
-  ctx.filter='brightness('+(1+1.1*(1-clamp(elapsed/200))-.69*drop)+')';
-  ctx.drawImage(enemy,-48,-88,96,96);
+ if(sink<1&&image.complete&&image.naturalWidth){
+  ctx.save();ctx.beginPath();ctx.rect(0,0,320,y+1);ctx.clip();
+  ctx.translate(Math.round(x+10*recoil+2*Math.sin(t*.047)*(1-sink)),Math.round(y-6*recoil+99*sink));
+  ctx.rotate(.1*recoil-.14*sink);
+  ctx.filter='brightness('+(1+1.25*(1-ramp(0,290))-.78*sink)+')';
+  ctx.drawImage(image,-59,-95,118,100);
   ctx.restore()
  }
  if(open>0){
-  ring(radius,8*open,'#e6bbff',true);
-  for(let i=0;i<4;i++){
-   const a=elapsed/120+i*Math.PI/2;
-   ctx.fillStyle='#fff2cc';
-   ctx.fillRect(Math.round(x+Math.cos(a)*radius),Math.round(y+Math.sin(a)*open*8),3,2)
+  // Draw the nearer half of the vortex over the descending sprite.
+  for(let i=0;i<3;i++){
+   const p=(t*.0016+i/3)%1;
+   const z=43*(1-p)*open;
+   ctx.globalAlpha=Math.sin(p*Math.PI)*open;
+   const pts=[];
+   for(let j=0;j<=24;j++){
+    const a=j*Math.PI/24;
+    pts.push([x+radius*(.75+.18*p)*Math.cos(a),y-z+6*Math.sin(a)+5*Math.cos(a+t*.006)])
+   }
+   line(pts,i===1?'#ffe39c':'#ddadff',2)
   }
+  ctx.globalAlpha=1;rim(radius,'#f0caff',true)
  }
- // A staggered burst of gold and violet pixels rises from the closing rift.
- for(let i=0;i<52;i++){
-  const birth=270+(i*139)%920;
-  const age=(elapsed-birth)/(425+(i*79)%220);
-  if(age<=0||age>=1)continue;
-  const angle=2.4*i,spread=14+(i*23)%31;
-  const px=x+Math.sin(angle)*spread*(.7+age)+Math.sin(age*5+angle)*4;
-  const py=y-(50+(i*37)%76)*age+51*age*age;
-  const size=age>.72?1:2+i%2;
-  ctx.globalAlpha=1-age*age;
-  ctx.fillStyle=['#f9d575','#efadff','#aec7ff','#b579ff'][i%4];
-  ctx.fillRect(Math.round(px),Math.round(py),size,size);
-  if(i%5===0&&age<.66){
-   ctx.fillRect(Math.round(px)-2,Math.round(py)+1,7,1);
-   ctx.fillRect(Math.round(px)+1,Math.round(py)-2,1,7)
+ for(let i=0;i<38;i++){
+  const p=ramp(450+i*23,1090+i*23);
+  if(!p||p===1)continue;
+  const a=i*2.4+5*p,r=(47+i%8)*(1-p);
+  const u=Math.round(x+r*Math.cos(a)),v=Math.round(y-(1-p)*(26+i%7*8)+7*Math.sin(a));
+  ctx.globalAlpha=Math.sin(p*Math.PI);ctx.fillStyle=['#bd83ff','#ffe79c','#f0ceff'][i%3];
+  ctx.fillRect(u,v,2+i%3,3+i%2)
+ }
+ // The closing portal releases a single shower of gold stars.
+ if(t>=1730){
+  const p=ramp(1730,2530);
+  ctx.globalAlpha=1-p;ctx.shadowColor='#ffca50';ctx.shadowBlur=3;
+  for(let i=0;i<30;i++){
+   const a=i*2.4,d=(1-(1-p)**3)*(20+i%9*6);
+   const u=Math.round(x+Math.cos(a)*d),v=Math.round(y-Math.abs(Math.sin(a))*d-20*p+24*p*p);
+   ctx.fillStyle=i%2?'#fff6bb':'#ffc544';
+   ctx.fillRect(u-2,v,5,1);ctx.fillRect(u,v-2,1,5)
   }
  }
  ctx.restore()
 }
-
 // Use the same anticipation, release and recovery for training and real hits.
 function attackPose(type,ms,practice=false){
  const kind=bossMoves[type][2];
@@ -547,7 +568,7 @@ async function playMove(panel,preview=false){
  caption.textContent=langPair(name+' used '+move+'!', '¡'+name+' usó '+move+'!')+(preview?'':'  ·  −1 HP');
  const hp=Number(panel.querySelector('.hpGauge').getAttribute('aria-valuenow'));
  const finalHit=!preview&&hp===1;
- const impact=740,duration=finalHit?impact+1840:1240;
+ const impact=740,duration=finalHit?impact+2530:1240;
  let landed=false;
  const hit=()=>{
   if(preview||landed)return;
@@ -580,7 +601,7 @@ async function playMove(panel,preview=false){
      fx.clearRect(0,0,320,112);
      defeatFrame(fx,enemy,elapsed);
      if(elapsed<490)moveFrame(fx,type,t,true);
-     if(!victoryShown&&elapsed>=1145){
+     if(!victoryShown&&elapsed>=1730){
       victoryShown=true;
       caption.textContent=langPair('Giratina defeated!', '¡Giratina derrotado!')
      }

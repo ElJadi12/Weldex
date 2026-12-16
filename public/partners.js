@@ -172,7 +172,7 @@ const spriteFitData={
 function movingPartner(line,form,back=false){
  const row=roster[line],name=row.names[form],number=row.numbers[form];
  const rear=back;
- const box=document.createElement('span'),gif=new Image(),still=document.createElement('canvas');
+ const box=document.createElement('span');
  box.className='sprite nativeLoop stage'+form;
  const [extent,offset,padding]=spriteFitData[number].slice(back?3:0);
  box.style.setProperty('--extent',extent+'%');
@@ -185,6 +185,10 @@ function movingPartner(line,form,back=false){
   box.pose=(...args)=>canvas.pose(...args);
   return box
  }
+ return spriteLoop(box,name,number,rear,row.src[form])
+}
+function spriteLoop(box,name,number,rear,fallback){
+ const gif=new Image(),still=document.createElement('canvas');
  box.setAttribute('role','img');box.setAttribute('aria-label',name);
  gif.alt='';
  box.append(gif,still);
@@ -200,18 +204,21 @@ function movingPartner(line,form,back=false){
  gif.onerror=()=>{
   gif.onerror=null;
   if(rear)box.classList.add('reflected');
-  gif.src=row.src[form]
+  gif.src=fallback
  };
  gif.src='/sprites/'+number+(rear?'-back':'')+'.gif';
  return box
 }
 
-function giratinaSprite(){
- const image=new Image();
- const sprite=articulatedSprite(image,'Giratina','Ghost',0);
- sprite.className='duelEnemy';
- image.src='/giratina.webp?v=sprite';
- return sprite
+function giratinaSprite(back=false,gallery=false){
+ const box=document.createElement('span');
+ box.className=gallery?'sprite nativeLoop bossView':'duelEnemy';
+ if(gallery){
+  box.style.setProperty('--extent','111%');
+  box.style.setProperty('--center',back?'57%':'49%');
+  box.style.setProperty('--padding',back?'5.65%':'4.7%')
+ }
+ return spriteLoop(box,'Giratina',487,back,'/giratina.webp')
 }
 
 // Twelve frames per arm, with a short hold at the top and both pillars
