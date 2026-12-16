@@ -528,3 +528,108 @@ nav,.actions{flex-wrap:wrap}#settings label{margin-top:20px}html[lang=es] .actio
 .lightTheme .subjectPicker label{background:#fffdf6;border-color:#97b2ad}
 .subjectPicker label:has(input:checked),.lightTheme .subjectPicker label:has(input:checked){background:#a3e8ce;color:#12362e;border-color:#3ba785}
 @media(max-width:390px){.subjectPicker label{font-size:13px;padding:6px;gap:5px}}
+
+/* Weldex • interface surfaces and interaction states */
+:root{--panel:#182940;--raised:#213651;--edge:#ffffff1f;--ink:#f2f7ff;--muted:#bbcee5;--mint:#82ebce;--glow:#4adbc3;--base:#0c1628;--shadow:0 12px 32px #030c1d30;--field:#102036}
+:root.lightTheme{--panel:#fffefa;--raised:#edf5f5;--edge:#21485624;--ink:#163445;--muted:#465f71;--mint:#096858;--glow:#149982;--base:#edf4f5;--shadow:0 10px 26px #16344510;--field:#f6fafb}
+body,.lightTheme body{color:var(--ink);background:radial-gradient(ellipse 75% 480px at 8% 0%,#20bcaa22,transparent),radial-gradient(ellipse 60% 530px at 98% 10%,#7779e626,transparent),var(--base);min-height:100vh}
+#app .paper,#app dialog:not(#evolve),#app .passiveCard,#app .ownerTools,#gate,#app #scene{
+ border:1px solid var(--edge);border-radius:20px;box-shadow:var(--shadow),inset 0 1px #ffffff0a}
+#app .paper,#app dialog:not(#evolve),#app .ownerTools{background:var(--panel);color:var(--ink)}
+#app .ownerTools{padding:14px}
+#app .passiveCard{background:linear-gradient(105deg,#22bbab1c,transparent 80%),var(--panel);color:var(--ink);border-left:4px solid var(--glow)}
+#app .passiveCard small,#app #level,#app #left,#app #who{color:var(--mint)}
+#app .passiveCard span,#app #boardSummary,#app .quest small,#app .weekly small{color:var(--muted)}
+#app #scene .hud,#app #scene #say,#app #localClock{border:1px solid var(--edge);box-shadow:0 4px 18px #05152624;color:var(--ink);background:color-mix(in srgb,var(--panel) 94%,transparent);border-radius:14px}
+#app #scene #xp{color:var(--muted)}
+#app #scene .hud{backdrop-filter:blur(7px)}
+#gate{background:linear-gradient(155deg,#213d56,#15233b 57%);color:#f1f8ff;border-color:#bceaff29;box-shadow:0 22px 60px #07102330}
+#gate .loginArt,#app #galleryArena,#app .encounter{border-radius:15px;overflow:hidden;border:1px solid #b5d7ff38;box-shadow:0 5px 18px #07102320}
+#gate #authTitle,#app dialog h2,#app .paper h2{font-family:system-ui,sans-serif;font-weight:780;letter-spacing:-.035em;line-height:1.22}
+#app .paper h2:before{content:'';display:inline-block;height:.8em;width:5px;border-radius:5px;background:var(--glow);margin-right:8px}
+#app .weekly h2:before{background:#f2b451}
+#app .paper h2{display:block}
+#app #left{float:right;margin-top:5px}
+#app dialog::backdrop{background:#031023ab;backdrop-filter:blur(6px)}
+#app button:not(#pet,.link),#gate button{border-radius:12px;border-width:1px;border-color:var(--edge);box-shadow:inset 0 1px #ffffff10,0 2px 5px #06112214}
+#app :is(.actions,.sessionLine,.familyNav,.galleryActions,#galleryViews,#boardList,#dex,#settings,#clock) button:not(.link,.close,[aria-pressed=true]),#app #guide button:not([aria-pressed=true]),#app #choices button:not([aria-pressed=true]),#app dialog .close{background:var(--raised);color:var(--ink)}
+#app dialog .close{border-radius:50%;width:40px;height:40px;padding:0;line-height:1}
+#gate #enter,#app #openClass,#app #form>button,#app #boardPanel form>button[type=submit],#app #accept,#app #galleryAttack,#app #openStats{background:linear-gradient(115deg,#9aefd2,#67ddcc);color:#0c3539;box-shadow:0 4px 14px #2ad3b41c;border-color:#73dbbc}
+#app #openRanking{background:linear-gradient(110deg,#ffe5a4,#ffc978);color:#412d19;border-color:#ffc866;box-shadow:0 4px 14px #ffbd5914}
+#app :is(input:not([type=radio],[type=checkbox],[type=range]),select,textarea),#gate input,#gate select{background:var(--field);color:var(--ink);border:1px solid var(--edge);border-radius:11px}
+#gate input,#gate select{background:#102036;color:#f2f7ff;border-color:#aac5de42}
+#app :is(input,select,textarea,button):focus-visible,#gate :is(button,input,select):focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+#app input[type=checkbox]{accent-color:#168e7d}
+#app :is(.sharedTask,.raid,.statTile,.statsActivity,#week>div,#weekList li,#dexList>div,#party button,#galleryForms button:not([aria-pressed=true])){border:1px solid var(--edge);border-radius:14px;background:var(--raised);color:var(--ink);box-shadow:none}
+#app :is(#week>div,#dexList>div){padding:11px;margin:8px 0}
+#app :is(.quest,.achievement,.bossSteps label){border-color:var(--edge);border-top-style:solid}
+#app .quest.done{opacity:.78}
+#app #party button{background-image:radial-gradient(ellipse at 50% 36%,#85dbdb20,transparent 68%)}
+#app #party button:hover{outline:2px solid var(--glow);outline-offset:-2px}
+#app #stats .statTile strong{color:var(--mint);font-family:system-ui;font-variant-numeric:tabular-nums}
+#app #stats .statTile:nth-child(2) strong{color:#ffca81}
+.lightTheme #app #stats .statTile:nth-child(2) strong{color:#93490c}
+#app #stats .statTile small,#app .statsNote,#app .statSubject b{color:var(--muted)}
+#app .statSubject{margin-top:16px;gap:5px}
+#app .statSubject b{font-size:12px;font-variant-numeric:tabular-nums}
+#app .statTrack{border-radius:9px;background:var(--edge)}
+#app .statTrack>div{background:linear-gradient(var(--statBar),#27b7ae);border-radius:8px}
+#app .statSubject progress,#app #week progress,#app #bar{appearance:none;border:0;border-radius:20px;overflow:hidden;height:7px;background:var(--edge)}
+#app :is(.statSubject,#week,.hud) progress::-webkit-progress-bar{background:transparent}
+#app :is(.statSubject,#week,.hud) progress::-webkit-progress-value{border-radius:20px;background:linear-gradient(90deg,var(--glow),var(--tone,var(--mint)))}
+#app .subjectPicker label{background:var(--raised);border-radius:12px;border-color:var(--edge);color:var(--ink);padding:9px;min-height:48px}
+#app .subjectPicker input[type=radio]{position:absolute;opacity:0;width:1px;height:1px}
+#app .subjectPicker label:has(:checked){background:color-mix(in srgb,var(--glow) 17%,var(--panel));border-color:var(--glow);box-shadow:inset 0 0 0 1px var(--glow)}
+#app .subjectPicker label:has(:checked):after{content:'✓';color:var(--mint);margin-left:auto;font-weight:900}
+#app .subjectPicker label:focus-within{outline:none}
+#app .subjectPicker label:has(:focus-visible){outline:2px solid var(--mint);outline-offset:2px}
+.course0{--symbol:'📖';--tone:#70b6ff}
+.course1{--symbol:'📐';--tone:#c1a1ff}
+.course2{--symbol:'🏛️';--tone:#edb76f}
+.course3{--symbol:'🌎';--tone:#68caef}
+.course4{--symbol:'🤖';--tone:#ef938a}
+.course5{--symbol:'🧪';--tone:#69dca6}
+.course6{--symbol:'🪶';--tone:#ee9ed4}
+.course7{--symbol:'🏅';--tone:#ffcc68}
+.course8{--symbol:'🌱';--tone:#a6d874}
+.course9{--symbol:'🇫🇷';--tone:#9dacf9}
+.courseMark:not(.statSubject):before{content:var(--symbol);display:inline-grid;place-items:center;vertical-align:middle;border-radius:8px;background:color-mix(in srgb,var(--tone) 17%,transparent);width:26px;height:26px;margin-right:7px;font-size:15px;flex:none}
+.subjectPicker .courseMark{display:flex;align-items:center;min-width:0}
+@media(min-width:601px){
+ #app header nav{background:var(--panel);border:1px solid var(--edge);padding:5px;border-radius:16px;gap:3px}
+ #app header nav button{color:var(--ink);background:transparent;box-shadow:none;border-color:transparent}
+ #app header nav button:hover{background:var(--raised);color:var(--mint)}
+ #app .classStrip{gap:10px}
+ #app .classStrip button{padding:13px 18px}
+}
+@media(max-width:600px){
+ #app header nav{background:color-mix(in srgb,var(--panel) 95%,transparent);backdrop-filter:blur(14px);box-shadow:0 -6px 20px #02112614}
+ #app header nav button{box-shadow:none}
+ #app .paper,#app #scene,#app .passiveCard{border-radius:16px}
+ #app .subjectPicker label{font-size:13px;padding:6px;gap:3px}
+ #app .subjectPicker .courseMark:before{width:22px;height:24px;margin-right:5px;font-size:14px}
+}
+@media(max-width:360px){#app .subjectPicker label{font-size:12px}#app .subjectPicker .courseMark:before{display:none}}
+@keyframes weldEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes weldRise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes weldCheck{from{transform:scale(.5)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:no-preference){
+ #gate,#app dialog[open]:not(#evolve),#app .desktop>.board,#app .weekly{animation:weldEnter .23s ease-out}
+ #app .statTrack>div{transform-origin:bottom;animation:weldRise .45s ease-out}
+ #app .subjectPicker label:has(:checked):after,#app .checkTask input:checked{animation:weldCheck .2s ease-out}
+ #app button:not(#pet),#gate button,.subjectPicker label,#app input,#gate input,#app .quest{transition:background-color .18s,border-color .18s,transform .16s,box-shadow .18s,filter .16s}
+ #app progress::-webkit-progress-value{transition:width .45s ease}
+ @media(hover:hover){
+  #app button:not(#pet):enabled:hover,#gate button:enabled:hover,.subjectPicker label:hover{transform:translateY(-2px);filter:brightness(1.07)}
+  #app .subjectPicker label:hover,#app button:not(#pet,.link):enabled:hover{border-color:var(--glow)}
+  #app .quest:hover{background:#60cdb50b}
+ }
+ #app button:not(#pet):enabled:active,#gate button:active,.subjectPicker label:active{transform:scale(.975)}
+}
+#app #weekList li{margin:6px 0}
+#app #weekList li.myRank{box-shadow:inset 4px 0 var(--glow);border-color:var(--glow)}
+#app #party button small,#app #galleryForms button:not([aria-pressed=true]) small{color:var(--muted)}
+#app #settings #openStats,#app #gallery .galleryActions #galleryAttack{background:linear-gradient(115deg,#9aefd2,#67ddcc);color:#0c3539}
+#app #settings button[aria-pressed=true],#app #gallery button[aria-pressed=true]{background:#a3e1cc!important;color:#153439}
+#app #week>div,#app .statSubject,#app .statTile{overflow-wrap:anywhere}
+@media(max-width:600px){#app .sessionLine #logout{background:none;box-shadow:none;color:var(--muted)}}

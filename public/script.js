@@ -47,6 +47,10 @@ function courseName(name){
  const key=subjectKey(name);
  return courseSubjects.find(subject=>subjectKey(subject)===key)||name.trim()
 }
+function markCourse(element,subject){
+ const index=courseSubjects.indexOf(courseName(subject||''));
+ if(index>=0)element.className=(element.className||'')+' courseMark course'+index
+}
 function subjectPicker(host,id,initial=''){
  const group=node('fieldset','',host);
  group.className='subjectPicker';group.id=id;
@@ -57,7 +61,7 @@ function subjectPicker(host,id,initial=''){
   const label=node('label','',choices),radio=node('input','',label);
   radio.type='radio';radio.name=id;radio.value=subject;radio.required=true;
   radio.defaultChecked=subject===current;
-  node('span',subject,label)
+  markCourse(node('span',subject,label),subject)
  }
  return group
 }
@@ -237,7 +241,7 @@ function render() {
     const row = document.createElement('div'); row.className = 'quest' + (q.done ? ' done' : '');
     const info = document.createElement('div'); const title = document.createElement('strong'); title.textContent = !q.classId&&q.subject&&!q.group?q.subject+' · '+q.name:q.name;
     const details = document.createElement('small'); details.textContent = `${q.xp} XP${q.due ? ' · '+tr('Due')+' ' + q.due : ''}`; if(q.perk)details.textContent+=' · '+tr(q.perk.name)+' +'+q.perk.xp+' XP';
-    info.append(title,details);
+    markCourse(title,q.subject);info.append(title,details);
     if(q.group){const meta=document.createElement('small');meta.textContent=q.group.replace(/ · (Easy|Medium|Hard) · ~/g,(_,v)=>' · '+tr(v)+' · ~');info.append(meta)}
     if(q.classId){
      row.append(orb(q.rank),info);addCheck(row,q,q.done);$('quests').append(row);return
@@ -892,7 +896,7 @@ function drawSharedBoss(box,q){
  const label=node('div','',box);label.className='raidHead';
  node('b','⚔ '+q.title,label);
  node('strong','+'+q.xp+' XP',label);
- node('small',q.subject+(q.due?' · '+tr('Due')+' '+q.due:''),box);
+ markCourse(node('small',q.subject+(q.due?' · '+tr('Due')+' '+q.due:''),box),q.subject);
  const arena=encounter(box,hp,steps.length);
  const group=node('div','',box);group.className='bossSteps';group.setAttribute('role','group');
  const legend=t('Your steps','Tus pasos')+' · '+done.length+' / '+steps.length;
@@ -1096,7 +1100,7 @@ function displayBoard(keep=false){
  for(const q of tasks){
  const box=node('article','',list);box.className='sharedTask';box.dataset.taskId=q.id;
  if(q.steps)drawSharedBoss(box,q);
- else {node('b',q.subject+' · '+q.title,box);node('p',tr(q.rank)+' · '+q.xp+' XP · '+tr('Due')+' '+q.due,box)}
+ else {markCourse(node('b',q.subject+' · '+q.title,box),q.subject);node('p',tr(q.rank)+' · '+q.xp+' XP · '+tr('Due')+' '+q.due,box)}
  if(q.steps&&!state.owner)continue;
  const ref={id:q.id,version:q.version};
  if(state.admin){
@@ -1460,7 +1464,7 @@ function drawStats(){
  for(const [subject,group] of data.subjects){
   const row=node('div','',details);row.className='statSubject';
   const name=subject||t('No subject','Sin materia');
-  node('span',name,row);node('b',group.total?group.done+' / '+group.total:t('No tasks','Sin tareas'),row);
+  markCourse(node('span',name,row),subject);markCourse(row,subject);node('b',group.total?group.done+' / '+group.total:t('No tasks','Sin tareas'),row);
   const bar=node('progress','',row);bar.max=group.total||1;bar.value=group.done;bar.setAttribute('aria-label',name)
  }
  node('small',t('Only the chart uses the selected period. Each project counts once. Removed tasks are excluded. On-time means marked complete by the due date.','El periodo solo cambia el gráfico. Cada proyecto cuenta una vez. Se excluyen las tareas retiradas. «A tiempo» cuenta las tareas marcadas como hechas hasta la fecha de entrega inclusive.'),details).className='statsNote'
