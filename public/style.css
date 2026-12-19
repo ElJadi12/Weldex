@@ -833,3 +833,15 @@ html[data-look] #app #stats .statTrack>div{background:linear-gradient(var(--mint
 #app #studyRoom .bossSteps label{border-width:1px}
 #app #studyRoom .raidHead{margin-bottom:7px}
 @media(max-width:360px){#app #studyRoom .studyHead strong{flex-basis:100%;text-align:center}#app #studyRoom .studyHead button{flex:1}}
+
+#app #quests .removeAssignment,#app #boardList .removeAssignment{
+ background:transparent;color:#ffb9bb;border:1px solid #f48e933d;box-shadow:none;
+ padding:8px 12px;font:650 13px system-ui;min-height:40px;margin:6px 0 0
+}
+#app #quests .quest .removeAssignment{flex-basis:100%}
+#app #quests .raid .removeAssignment{display:block;margin-left:auto}
+.lightTheme #app #quests .removeAssignment,.lightTheme #app #boardList .removeAssignment{color:#992635;border-color:#99263544}
+#app #removeAssignment{overflow-wrap:anywhere}
+#app #removeAssignment .removeConfirm{background:#a62c3b;color:white}
+#app #removeAssignment .actions button{min-width:120px;min-height:44px}
+#app #removeAssignment [role=alert]:empty{display:none}

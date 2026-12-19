@@ -235,7 +235,7 @@ function render() {
   if (!quests.length) $('quests').textContent = account.owner?tr('Your party is ready. Add your first task above.'):tr('No class tasks yet.');
   quests.forEach((q,i) => {
     if(q.classId&&q.steps){
-     const card=node('article','',$('quests'));card.studyKey=focusKey(q);card.className='sharedTask';drawSharedBoss(card,q);return
+     const card=node('article','',$('quests'));card.studyKey=focusKey(q);card.className='sharedTask';drawSharedBoss(card,q);addRemoval(card,q);return
     }
     if(q.boss&&quests[i-1]?.batch!==q.batch)drawBoss(q);
     const row = document.createElement('div'); row.studyKey=focusKey(q);row.className = 'quest' + (q.done ? ' done' : '');
@@ -244,7 +244,7 @@ function render() {
     markCourse(title,q.subject);info.append(title,details);
     if(q.group){const meta=document.createElement('small');meta.textContent=q.group.replace(/ · (Easy|Medium|Hard) · ~/g,(_,v)=>' · '+tr(v)+' · ~');info.append(meta)}
     if(q.classId){
-     row.append(orb(q.rank),info);addCheck(row,q,q.done);$('quests').append(row);return
+     row.append(orb(q.rank),info);addCheck(row,q,q.done);addRemoval(row,q);$('quests').append(row);return
     }
     const complete = document.createElement('button'); complete.textContent = q.done ? tr('Undo') : tr('Complete'); complete.onclick = async () => { refreshDay(); const old=Number($('total').textContent); if(q.boss&&!q.done&&study.hidden){
      const panel=Array.from($('quests').querySelectorAll('.bossBar')).find(b=>b.dataset.batch===String(q.batch));
@@ -1194,6 +1194,43 @@ function displayManager(){
   action(panel,t('Cancel','Cancelar'),displayManager);
  })
 }
+function addRemoval(host,q){
+ if(!account.admin||(q.steps&&!account.owner))return;
+ const t=langPair;
+ const label=q.steps?t('Delete project','Borrar proyecto'):t('Delete task','Borrar tarea');
+ const button=action(host,label,()=>{
+  if(editTask||pendingHits.has(q.id))return;
+  const dialog=node('dialog','',$('app'));dialog.id='removeAssignment';
+  dialog.setAttribute('aria-labelledby','removeTitle');
+  node('h2',label,dialog).id='removeTitle';
+  node('strong',q.subject+' · '+q.title,dialog);
+  node('p',t('This will delete it for everyone, including progress and earned XP. This cannot be undone.','Se borrará para todo el curso, junto con el progreso y los XP obtenidos. No se puede deshacer.'),dialog);
+  const error=node('p','',dialog);error.setAttribute('role','alert');
+  const controls=node('div','',dialog);controls.className='actions';
+  const cancel=action(controls,t('Cancel','Cancelar'),()=>dialog.close());
+  const yes=action(controls,t('Delete for everyone','Borrar para todos'),async()=>{
+   cancel.disabled=true;
+   try{
+    await api({op:'remove',id:q.id,version:q.version});
+    // Reflect the confirmed deletion immediately, even if the next sync fails.
+    revision++;
+    state.tasks=state.tasks.filter(item=>item.id!==q.id);
+    loadClass();displayBoard(true);
+    dialog.close();
+    await refreshBoard(true,true)
+   }catch(e){
+    cancel.disabled=false;
+    error.textContent=e.message==='stale'?t('This item changed. Close and review it before trying again.','Hubo cambios. Cierra y revisa antes de volver a intentarlo.'):t('Could not delete. Check your connection and permissions.','No se pudo borrar. Revisa tu conexión y tus permisos.');
+    if(e.message==='stale')await refreshBoard(true,true)
+   }
+  });
+  yes.className='removeConfirm';
+  dialog.oncancel=e=>{if(yes.disabled)e.preventDefault()};
+  dialog.onclose=()=>dialog.remove();
+  dialog.showModal();cancel.focus()
+ });
+ button.className='delete removeAssignment';
+}
 function displayBoard(keep=false){
  displayManager();
  const t=langPair,list=$('boardList');$('boardError').textContent='';list.replaceChildren();
@@ -1213,29 +1250,9 @@ function displayBoard(keep=false){
  if(q.steps)drawSharedBoss(box,q);
  else {markCourse(node('b',q.subject+' · '+q.title,box),q.subject);node('p',tr(q.rank)+' · '+q.xp+' XP · '+tr('Due')+' '+q.due,box)}
  if(q.steps&&!state.owner)continue;
- const ref={id:q.id,version:q.version};
  if(state.admin){
  action(box,t('Edit','Editar'),()=>openEditor(box,q));
- action(box,t('Remove','Retirar'),()=>{
-  box.replaceChildren();
-  node('b',q.subject+' · '+q.title,box);
-  node('p',t('Remove this task for everyone? Students who completed it will lose '+q.xp+' class XP.','¿Retirar esta tarea para todos? Quienes la completaron perderán '+q.xp+' XP del curso.'),box);
-  const yes=action(box,t('Yes, remove','Sí, retirar'),async()=>{
-   cancel.disabled=true;
-   try{
-    await api({op:'remove',...ref});
-    await refreshBoard(true);
-    if(state?.admin&&!state.tasks.some(task=>task.id===q.id)){
-     const note=node('strong',t('Task removed','Tarea retirada')+' · '+q.subject,$('boardList'));
-     note.className='savedNote';note.setAttribute('role','status');note.scrollIntoView({block:'nearest'})
-    }
-   }catch(e){cancel.disabled=false;fail(e);node('p',$('boardError').textContent,box)}
-  });
-  yes.className='removeConfirm';
-  const cancel=action(box,t('Cancel','Cancelar'),()=>displayBoard(true));
-  cancel.focus();box.scrollIntoView({block:'nearest'})
- });
-
+ addRemoval(box,q);
  if(!q.steps&&me)addCheck(box,q,!!me.marks[q.id]);
  if(!state.owner)continue;
  const n=state.members.filter(m=>m.marks[q.id]).length;
