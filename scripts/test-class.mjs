@@ -74,7 +74,7 @@ await req(other,'president',{name:'Jadiel',password,activation:presidentCode},40
 await req(other,'president',{name:'Other',password,activation:studentCode},403);
 await req(friend,'president',{name:'Tester',password:'wrong-password',activation:presidentCode},401);
 await req(friend,'president',{name:'Tester',password,activation:presidentCode});
-const promoted=await req(friend,'me');assert(promoted.admin&&!promoted.owner);assert.equal(promoted.profile['sq-starter'],'Dratini');
+const promoted=await req(friend,'me');assert(promoted.admin&&promoted.owner);assert.equal(promoted.profile['sq-starter'],'Dratini');
 assert.equal((await req(jadiel,'status')).canClaim,false);
 const {events}=await req(friend,'arrivals');
 assert.equal(events.length,3);assert.equal(events[0].name,'Tester');assert.equal(events[0].kind,'login');
@@ -88,11 +88,17 @@ await req(friend,'edit',{...task,id:pid,version:1,rank:'Hard'});
 assert.equal((await req(other,'read')).tasks[0].xp,100);
 await req(friend,'check',{id:pid,version:2,checked:true});
 assert.equal((await req(friend,'read')).me.points,100);
-assert.equal((await req(friend,'read')).members,undefined);
+assert.equal((await req(friend,'read')).members.length,2);
+assert.equal((await req(friend,'read')).owner,true);
+await req(friend,'save',{account:friend.id,field:'studyquest-v1',value:'[]'});
+assert.equal((await req(friend,'me')).profile['studyquest-v1'],'[]');
 assert.equal((await req(jadiel,'read')).president.name,'Tester');
 const revoke={member:friend.id,enabled:false};
 await req(other,'setPresident',revoke,403);
-await req(friend,'setPresident',revoke,403);
+await req(friend,'setPresident',revoke);
+assert.equal((await req(friend,'me')).owner,false);
+await req(friend,'setPresident',{...revoke,enabled:true},403);
+await req(jadiel,'setPresident',{...revoke,enabled:true});
 await req(jadiel,'setPresident',revoke);await req(friend,'arrivals',{},403);
 await req(friend,'history',{},403);await req(friend,'remove',{id:pid,version:2},403);
 await req(jadiel,'setPresident',{...revoke,enabled:true});
@@ -102,14 +108,22 @@ console.log('OK · history permissions, changes, pagination and attribution');
 await req(friend,'logout');
 await req(friend,'login',{name:'Tester',password});assert((await req(friend,'me')).admin);
 const project={subject:'Art',title:'Museum project',due:'',steps:['Research','Build','Present'],xp:999};
-for(const u of [friend,other])await req(u,'add',project,403);
+await req(other,'add',project,403);
+const {createdId:sharedBoss}=await req(friend,'add',project);
+await req(friend,'edit',{...project,id:sharedBoss,version:1,title:'Revised project'});
+assert.equal((await req(jadiel,'read')).tasks.find(x=>x.id===sharedBoss).title,'Revised project');
+await req(jadiel,'setPresident',revoke);
+await req(friend,'remove',{id:sharedBoss,version:2},403);
+await req(jadiel,'setPresident',{...revoke,enabled:true});
+await req(friend,'remove',{id:sharedBoss,version:2});
+assert(!(await req(jadiel,'read')).tasks.some(x=>x.id===sharedBoss));
 await req(jadiel,'add',{...project,steps:['One']},400);
 const {createdId:boss}=await req(jadiel,'add',project);
 const editBoss={...project,version:1,id:boss,rank:'Hard'};
 for(const u of [friend,other]){
  const q=(await req(u,'read')).tasks.find(t=>t.id===boss);
  assert.equal(q.xp,350);assert.deepEqual(q.steps,project.steps);
- await req(u,'edit',editBoss,403);await req(u,'remove',editBoss,403)
+ if(u===other){await req(u,'edit',editBoss,403);await req(u,'remove',editBoss,403)}
 }
 const hit={id:boss,version:1,checked:true};
 // The publisher plays independently and never counts as a student in the report.
@@ -184,12 +198,12 @@ console.log('OK · existing credit frozen once, incomplete projects excluded, ne
 await req(friend,'check',{...hit,step:0,checked:false});
 assert.equal((await req(friend,'read')).me.points,0);
 await req(friend,'check',{...hit,step:0});
-await req(jadiel,'edit',{...editBoss,title:'Art exhibition'});
+await req(friend,'edit',{...editBoss,title:'Art exhibition'});
 sql.close();sql=new DatabaseSync(file);
 assert.equal((await req(friend,'read')).me.points,350);
 assert.deepEqual((await req(other,'read')).me.steps[boss],[2]);
 assert.deepEqual((await req(jadiel,'read')).me.steps[boss],[0,2]);
-await req(jadiel,'remove',{id:boss,version:2});
+await req(friend,'remove',{id:boss,version:2});
 assert.equal((await req(friend,'read')).me.points,0);
 assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM boss_steps').get().n,0);
 console.log('OK · independent HP, 350 XP exactly once, persistence, undo and owner permissions');

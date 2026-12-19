@@ -153,7 +153,10 @@ export async function handle(request,db,env){
  }
  const who=await one('SELECT a.id,a.name,a.login,p.enabled,credit.value AS carried FROM accounts a LEFT JOIN progress credit ON credit.account_id=a.id AND credit.field=\'sq-earned-xp\' JOIN sessions s ON s.account_id=a.id LEFT JOIN class_president p ON p.account_id=a.id AND p.slot=1 WHERE s.id=? AND s.expires>?',sid,now);
  if(!who)return fail('expired',401);
- const uid=who.id,owner=who.login==='jadiel',admin=owner||who.enabled===1;
+ // Both activated course administrators have the same classroom capabilities.
+ // Authorization follows the account linked to the single enabled seat, never its display name.
+ const uid=who.id,admin=who.login==='jadiel'||who.enabled===1;
+ const owner=admin; // Existing clients use this flag for full classroom tools.
  if(who.carried==null)await stmt(freezeEarnedXP).run();
 
  if(path==='/auth'){
@@ -258,11 +261,11 @@ export async function handle(request,db,env){
  }
  if(!admin&&op!=='check')return fail('denied',403);
  if(op!=='add'&&(!valid(id,50)||!Number.isSafeInteger(version)))return fail('invalid');
- if(op==='add'&&data.steps!==undefined&&!owner)return fail('denied',403);
+
  const existing=op==='add'?null:await one('SELECT * FROM assignments WHERE id=? AND version=?',id,version);
  if(op!=='add'&&!existing)return fail('stale',409);
  const currentSteps=existing?.steps?JSON.parse(existing.steps):null;
- if(currentSteps&&op!=='check'&&!owner)return fail('denied',403);
+
  if(op==='check'){
  if(typeof checked!=='boolean')return fail('denied',403);
  if(currentSteps){

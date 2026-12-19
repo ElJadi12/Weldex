@@ -1083,7 +1083,7 @@ async function refreshBoard(force=false,keepForm=false){
  const ticket=++revision;
  try{
  const result=await api({op:'read'});if(ticket!==revision)return;
- if(result.admin!==account.admin){location.reload();return}
+ if(result.admin!==account.admin||result.owner!==account.owner){location.reload();return}
  if(editTask)return;
  if(!force&&JSON.stringify(state)===JSON.stringify(result)&&!$('boardError').textContent)return;
  const preserve=(!force||keepForm)&&state?.admin&&result.admin;state=result;loadClass();displayBoard(preserve)
@@ -1183,10 +1183,12 @@ function displayManager(){
  panel.replaceChildren();
  node('strong',t('Class administrator','Administrador del curso'),panel);
  if(!seat){node('p',t('Pending activation with the president’s code.','Falta activar la cuenta con el código del presidente.'),panel);return}
- node('p',seat.name+' · '+(seat.enabled?t('Can publish, edit and remove class tasks.','Puede publicar, editar y retirar tareas.'):t('Student access only.','Solo tiene acceso de alumno.')),panel);
+ node('p',seat.name+' · '+(seat.enabled?t('Full course administration.','Administración completa del curso.'):t('Student access only.','Solo tiene acceso de alumno.')),panel);
  const toggle=action(panel,seat.enabled?t('Revoke access','Quitar permisos'):t('Restore access','Restaurar permisos'),()=>{
   toggle.hidden=true;
-  node('span',t('Confirm change for ','¿Confirmar el cambio para ')+seat.name+'?',panel);
+  node('span',seat.member===account.id
+   ?t('You will lose your admin permissions. Only Jadiel can restore them. Continue?','Perderás tus permisos de administrador. Solo Jadiel podrá restaurarlos. ¿Continuar?')
+   :t('Confirm change for ','¿Confirmar el cambio para ')+seat.name+'?',panel);
   action(panel,t('Confirm','Confirmar'),async()=>{
    try{await api({op:'setPresident',member:seat.member,enabled:!seat.enabled});await refreshBoard()}
    catch(e){fail(e);displayManager()}
